@@ -16,7 +16,7 @@ def call_with_sdk():
     response = client.messages.create(
         model=MODEL,
         max_tokens=256,
-        messages=[{"role": "user", "content": "What is a neural network in one sentence?"}]
+        messages=[{"role":"user", "content":"What is a neural network in one sentence?"}]
     )
     print(f"SDK response: {response.content[0].text}")
     print(f"Tokens used: {response.usage.input_tokens} in, {response.usage.output_tokens} out")
@@ -37,7 +37,7 @@ def call_raw_http():
     body = json.dumps({
         "model": MODEL,
         "max_tokens": 256,
-        "messages": [{"role": "user", "content": "What is a neural network in one sentence?"}],
+        "messages": [{"role":"user", "content": "What is a neural network in one sentence?"}],
     }).encode()
 
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
