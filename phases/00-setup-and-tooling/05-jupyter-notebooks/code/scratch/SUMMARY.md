@@ -43,7 +43,7 @@ On networks where IPv6 is advertised but does not work, connections stall until 
 
 ## `python-clean.code-profile`
 
-A VS Code **Profile** export named **Python Clean Template** (icon: `snake`). To import it, open the Command Palette and run **Profiles: Import Profile...**, then select this file.
+A VS Code **Profile** export named **Python Clean Template** (icon: `snake`). To import it, open the Command Palette and run **Profiles: Import Profile...**, then select this file. Disable GitHub Copilot Chat first, or the import fails. See [Activating Copilot after import](#activating-copilot-after-import).
 
 ### Settings
 
@@ -53,7 +53,7 @@ A VS Code **Profile** export named **Python Clean Template** (icon: `snake`). To
     "python.analysis.fixAll": ["source.unusedImports"],
     "editor.defaultFormatter": "charliermarsh.ruff",
     "workbench.startupEditor": "none",
-    "chat.disableAIFeatures": false
+    "chat.disableAIFeatures": true
 }
 ```
 
@@ -63,7 +63,7 @@ A VS Code **Profile** export named **Python Clean Template** (icon: `snake`). To
 | `python.analysis.fixAll` | **Fix All** removes unused imports |
 | `editor.defaultFormatter` | Ruff formats code |
 | `workbench.startupEditor` | VS Code opens with no Welcome page |
-| `chat.disableAIFeatures` | Keeps VS Code's built-in AI chat features on, so Copilot Chat works |
+| `chat.disableAIFeatures` | Turns off VS Code's built-in AI chat features (see [Activating Copilot after import](#activating-copilot-after-import)) |
 
 ### Snippets (`python.json`)
 
@@ -85,10 +85,27 @@ A VS Code **Profile** export named **Python Clean Template** (icon: `snake`). To
 | Python core | `ms-python.python`, `ms-python.vscode-pylance`, `ms-python.debugpy`, `ms-python.vscode-python-envs` |
 | Python helpers | `charliermarsh.ruff`, `kevinrose.vsc-python-indent`, `njpwerner.autodocstring`, `mukundan.python-docs` |
 | Jupyter | `ms-toolsai.jupyter`, `ms-toolsai.jupyter-keymap`, `ms-toolsai.jupyter-renderers`, `ms-toolsai.vscode-jupyter-cell-tags`, `ms-toolsai.vscode-jupyter-slideshow` |
-| AI assistants | `anthropic.claude-code`, `andrepimenta.claude-code-chat`, `huggingface.huggingface-vscode-chat`, `github.copilot-chat` |
+| AI assistants | `anthropic.claude-code`, `andrepimenta.claude-code-chat`, `huggingface.huggingface-vscode-chat`, `github.copilot-chat` (**disabled**) |
 | Remote and containers | `ms-vscode-remote.remote-containers`, `ms-vscode-remote.remote-ssh`, `ms-vscode-remote.remote-ssh-edit`, `ms-vscode-remote.remote-wsl`, `ms-vscode-remote.vscode-remote-extensionpack`, `ms-vscode.remote-explorer`, `ms-vscode.remote-server`, `ms-azuretools.vscode-docker`, `ms-kubernetes-tools.vscode-kubernetes-tools` |
 | Other languages and formats | `golang.go`, `esbenp.prettier-vscode`, `tamasfe.even-better-toml`, `wholroyd.jinja` |
 | Productivity | `alefragnani.bookmarks` |
+
+### Activating Copilot after import
+
+> **Important:** You must disable GitHub Copilot Chat **before** you import this profile. Otherwise the import fails.
+
+#### Why the import fails
+
+Current versions of VS Code load GitHub Copilot Chat automatically every time VS Code opens. The profile was exported with its own record of `github.copilot-chat`, and importing the profile tries to install that recorded version. That version is older than the one VS Code already has loaded, so the install of the older Copilot Chat fails, and the profile import fails with it.
+
+The template avoids the conflict by marking `github.copilot-chat` as **disabled** and by setting `"chat.disableAIFeatures": true`. VS Code then skips Copilot Chat during the import. This only works if Copilot Chat is also disabled in the VS Code instance that does the import.
+
+#### Steps
+
+1. **Before import, disable Copilot Chat.** In the Extensions view (`Ctrl+Shift+X`), find **GitHub Copilot Chat** (`github.copilot-chat`) and select **Disable**. Reload the window (**Developer: Reload Window**).
+2. **Import the profile.** Open the Command Palette (`Ctrl+Shift+P`), run **Profiles: Import Profile...**, and select `python-clean.code-profile`.
+3. **After import, enable the extension by hand.** In the Extensions view, find **GitHub Copilot Chat** and select **Enable**. VS Code uses the version that ships with it, not the older one recorded in the profile. Enabling it also sets `chat.disableAIFeatures` back to `false` automatically, so you do not need to change that setting yourself.
+4. **Reload the window** if Copilot Chat does not appear right away.
 
 ### Global state
 
@@ -99,5 +116,5 @@ The export also stores UI layout state: which panels and views are visible, and 
 ## How the two files fit together
 
 1. Run `fixPythonProfiles.sh` once so that network calls do not stall on broken IPv6.
-2. Import `python-clean.code-profile` in VS Code. Its ~30 extensions then download from the Marketplace without timeouts.
+2. Disable GitHub Copilot Chat, then import `python-clean.code-profile` in VS Code (see [Activating Copilot after import](#activating-copilot-after-import)). Its ~30 extensions then download from the Marketplace without timeouts.
 3. Open the lesson notebooks with a consistent Python and Jupyter setup.
