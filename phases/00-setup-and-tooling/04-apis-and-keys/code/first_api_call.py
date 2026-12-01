@@ -2,6 +2,9 @@ import os
 import json
 import urllib.request
 
+from dotenv import load_dotenv
+load_dotenv()
+
 MODEL = os.environ.get("LLM_MODEL", "claude-sonnet-5")
 
 
@@ -23,7 +26,7 @@ def call_with_sdk():
 
 
 def call_raw_http():
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    api_key = os.getenv("ANTHROPIC_API_KEY")
     if not api_key:
         print("Set ANTHROPIC_API_KEY environment variable first")
         return
