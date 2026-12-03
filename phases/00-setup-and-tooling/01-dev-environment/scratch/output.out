@@ -1,0 +1,84 @@
+
+===== 2026-12-03 15:58:45  01-system-foundation =====
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Hit:1 http://mirrors.ocf.berkeley.edu/ubuntu noble InRelease
+Hit:2 http://mirrors.ocf.berkeley.edu/ubuntu noble-updates InRelease
+Get:3 https://packages.microsoft.com/repos/code stable InRelease [3,590 B]
+Hit:4 http://mirrors.ocf.berkeley.edu/ubuntu noble-backports InRelease
+Hit:5 https://dl.google.com/linux/chrome-stable/deb stable InRelease
+Hit:6 http://security.ubuntu.com/ubuntu noble-security InRelease
+Ign:7 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena InRelease
+Hit:8 https://repo.plex.tv/deb public InRelease
+Hit:9 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena Release
+Hit:10 http://ddebs.ubuntu.com noble InRelease
+Hit:11 https://packages.element.io/debian default InRelease
+Hit:12 https://repo.jellyfin.org/ubuntu noble InRelease
+Hit:13 http://ddebs.ubuntu.com noble-updates InRelease
+Get:14 https://packages.microsoft.com/repos/code stable/main amd64 Packages [31.7 kB]
+Hit:16 https://ppa.launchpadcontent.net/musicbrainz-developers/stable/ubuntu noble InRelease
+Fetched 35.3 kB in 4s (8,912 B/s)
+Reading package lists...
+Building dependency tree...
+Reading state information...
+2 packages can be upgraded. Run 'apt list --upgradable' to see them.
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+build-essential is already the newest version (12.10ubuntu1).
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+curl is already the newest version (8.5.0-2ubuntu10.16).
+wget is already the newest version (1.21.4-1ubuntu4.5).
+unzip is already the newest version (6.0-28ubuntu4.1).
+0 upgraded, 0 newly installed, 0 to remove and 2 not upgraded.
+
+===== 2026-12-03 15:59:03  02-python-with-uv =====
+uv 0.13.10 (x86_64-unknown-linux-gnu)
+Python 3.12 is already installed
+Keeping existing .venv (Python 3.12.16)
+Checked 3 packages in 59ms
+Python 3.12.16 (main, Nov 24 2026, 16:58:06) [Clang 23.1.3 ]
+NumPy 2.5.5
+Vector: [1 2 3], dot product with itself: 14
+
+===== 2026-12-03 15:59:18  03-node-js-with-pnpm =====
+Installing Node v22.23.5 (x64)
+warning: Version already installed at "/home/brett/.local/share/fnm/node-versions/v22.23.5"
+Using Node v22.23.5
+
+changed 2 packages in 5s
+Node v22.23.5
+12.26.0
+
+===== 2026-12-03 15:59:32  04-rust =====
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+===== 2026-12-03 15:59:46  05-julia-optional =====
+Julia 1.13.4
+
+===== 2026-12-03 16:00:21  06-gpu-setup-if-you-have-one =====
+No NVIDIA GPU found. Skipping: most lessons run on CPU.
+For training-heavy lessons, use Google Colab or a cloud GPU.
+
+===== 2026-12-03 16:00:35  07-verify-the-route-you-want-to-start =====
+
+=== AI Engineering from Scratch: Environment Check ===
+
+Route: Beginner course (`--route beginner`)
+
+  [PASS] Python 3.11+ (required now)
+         Python 3.12.16 at /home/brett/ai-engineering-from-scratch/.venv/bin/python
+  [PASS] Git (required now)
+         git version 2.43.0 at /usr/bin/git
+
+Later checks skipped: 9 tools are not needed to start. Add `--show-later` when you want to inspect them.
+
+Result: 2/2 required checks passed
+Ready to start Beginner course.
+Next: python3 phases/01-math-foundations/01-linear-algebra-intuition/code/vectors.py
+
