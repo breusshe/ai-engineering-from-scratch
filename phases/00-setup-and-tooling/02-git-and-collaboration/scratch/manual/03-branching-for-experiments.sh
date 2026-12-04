@@ -8,3 +8,4 @@ echo "# Some 'code' added to this file to show changes do happen.'"
 
 git checkout main
 git merge experiment/new-optimizer
+git checkout my-progress
