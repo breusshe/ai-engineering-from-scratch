@@ -1,3 +1,3 @@
 #!/bin/bash
 
-~/ai-engineering-from-scratch/run-steps.sh 00 01
+~/ai-engineering-from-scratch/scratch/run-steps.sh 00 01

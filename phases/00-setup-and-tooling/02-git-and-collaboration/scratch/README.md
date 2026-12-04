@@ -7,8 +7,8 @@ Scripts for the Build It section of lesson 00-02 (Git and collaboration),
   block. I then changed them so they can run against this repository without
   pushing to `main` or using placeholder values.
 - **`ai-scripted/`**: versions Claude wrote to run the same steps without the
-  known issues in the manual scripts. `run-steps.sh` at the repository root
-  runs these.
+  known issues in the manual scripts. `scratch/run-steps.sh` (in the `scratch/`
+  folder at the repository root) runs these.
 
 ## Files in manual/
 
@@ -159,7 +159,7 @@ avoiding the known issues above. Run them with the step runner:
 
 ```bash
 cd ~/ai-engineering-from-scratch
-./run-steps.sh 00 02
+./scratch/run-steps.sh 00 02
 ```
 
 It goes through the steps one at a time with a run, skip, view, back or quit
@@ -196,7 +196,7 @@ bash phases/00-setup-and-tooling/02-git-and-collaboration/scratch/ai-scripted/04
 | | `manual/` | `ai-scripted/` |
 |---|---|---|
 | Written by | Me, starting from the lesson's code | Claude |
-| How to run | `./NN-name.sh`, one at a time | `./run-steps.sh 00 02`, or `bash NN-name.sh` |
+| How to run | `./NN-name.sh`, one at a time | `./scratch/run-steps.sh 00 02`, or `bash NN-name.sh` |
 | Failed command | Keeps going | Stops (`set -euo pipefail`) |
 | Step 01: name and email | Always set to the values in the script | Kept if already set; asked for if missing; changed only when given |
 | Practice branch starts from | The branch you're on (`my-progress`) | `main` |

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Walk through a lesson's Build It step scripts one at a time.
-# Usage: ./run-steps.sh PP LL        (for example: ./run-steps.sh 00 01)
+# Usage: ./scratch/run-steps.sh PP LL   (for example: ./scratch/run-steps.sh 00 01)
 # Step scripts live in phases/PP-*/LL-*/scratch/ai-scripted/ and are named
 # NN-step-title.sh. Each step script copies its own output to output.out in
 # that same folder (see ai-scripted/_output.sh).
@@ -34,11 +34,12 @@ lesson=$2
 # 2. Find the lesson folder
 # ---------------------------------------------------------------------------
 
-# The repo root is the folder this script is in. "$0" is the path used to run
-# the script; dirname strips the file name, and "cd ... && pwd" turns a
-# relative path such as "." into an absolute one. Using an absolute root means
-# the script works no matter which folder you run it from.
-root=$(cd "$(dirname "$0")" && pwd)
+# The repo root is the folder above this script's scratch/ folder. "$0" is
+# the path used to run the script; dirname strips the file name, "/.." goes up
+# one level, and "cd ... && pwd" turns a relative path such as "scratch/.."
+# into an absolute one. Using an absolute root means the script works no
+# matter which folder you run it from.
+root=$(cd "$(dirname "$0")/.." && pwd)
 
 # By default, a wildcard pattern that matches nothing stays as the literal
 # text (for example "phases/99-*/99-*/"). nullglob makes it expand to nothing

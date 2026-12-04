@@ -6,8 +6,8 @@ work on a machine where everything is already set up, but they have bugs that
 show up on a fresh machine, on a second run, or when they're run from the wrong
 folder.
 
-The fixed versions are in `ai-scripted/`, and `run-steps.sh` at the
-repository root runs those. The manual scripts are kept to show what changed
+The fixed versions are in `ai-scripted/`, and `scratch/run-steps.sh`
+(in the `scratch/` folder at the repository root) runs those. The manual scripts are kept to show what changed
 and why.
 
 ## Files in manual/
@@ -126,7 +126,7 @@ fixes for the bugs above.
 | No GPU | Installs CUDA PyTorch anyway | Prints a message and skips |
 | Step checks | Separate `-verify.py` files you run yourself | Built into steps 02 and 06 |
 | Output | Screen only | Screen and `output.out` in that folder |
-| How to run | `./NN-name.sh`, one at a time | `./run-steps.sh 00 01` from the repository root |
+| How to run | `./NN-name.sh`, one at a time | `./scratch/run-steps.sh 00 01` from the repository root |
 | Permissions | Executable | Not executable; the runner starts them with `bash` |
 
 `run-steps.sh` only looks in `ai-scripted/`. It never runs the scripts in
@@ -144,5 +144,5 @@ From the repository root:
 To run the fixed versions instead:
 
 ```bash
-./run-steps.sh 00 01
+./scratch/run-steps.sh 00 01
 ```
