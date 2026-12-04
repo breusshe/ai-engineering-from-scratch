@@ -1,6 +1,6 @@
 #!/bin/bash
 
-git clone https://github.com/YOUR-USERNAME/ai-engineering-from-scratch.git
+git clone https://github.com/breusshe/ai-engineering-from-scratch.git
 cd ai-engineering-from-scratch
 
 git checkout -b my-progress
