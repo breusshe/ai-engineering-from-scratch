@@ -1,4 +1,4 @@
 #!/bin/bash
 
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
+git config --global user.name "Brett Ussher"
+git config --global user.email "breusshe@gmail.com"
