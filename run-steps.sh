@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Walk through a lesson's Build It step scripts one at a time.
 # Usage: ./run-steps.sh PP LL        (for example: ./run-steps.sh 00 01)
-# Step scripts live in phases/PP-*/LL-*/scratch/ and are named NN-step-title.sh.
-# Each step script copies its own output to scratch/output.out (see scratch/_output.sh).
+# Step scripts live in phases/PP-*/LL-*/scratch/ai-scripted/ and are named
+# NN-step-title.sh. Each step script copies its own output to output.out in
+# that same folder (see ai-scripted/_output.sh).
 
 # Safety options:
 #   -u          stop on an unset variable (catches typos in variable names)
@@ -59,21 +60,23 @@ fi
 
 # "%/" removes the trailing slash from the end of the path.
 lesson_dir=${lesson_dirs[0]%/}
-scratch="$lesson_dir/scratch"
+
+# The folder that holds this lesson's step scripts.
+steps_dir="$lesson_dir/scratch/ai-scripted"
 
 # ---------------------------------------------------------------------------
 # 3. Collect the step scripts
 # ---------------------------------------------------------------------------
 
-# Every file in scratch/ whose name starts with two digits and a hyphen and
-# ends in .sh. Wildcards expand in alphabetical order, so the two-digit prefix
-# puts the steps in order. Helper files such as _output.sh, RUN.sh and
-# install-steps.sh don't match, so they are never offered as steps.
-steps=("$scratch"/[0-9][0-9]-*.sh)
+# Every file in scratch/ai-scripted/ whose name starts with two digits and a
+# hyphen and ends in .sh. Wildcards expand in alphabetical order, so the
+# two-digit prefix puts the steps in order. Helper files such as _output.sh and
+# RUN.sh don't match, so they are never offered as steps.
+steps=("$steps_dir"/[0-9][0-9]-*.sh)
 if [ ${#steps[@]} -eq 0 ]; then
-  # "${scratch#"$root"/}" removes the repo root from the front of the path,
+  # "${steps_dir#"$root"/}" removes the repo root from the front of the path,
   # so messages show a short relative path.
-  echo "No step scripts in ${scratch#"$root"/}/ (expected NN-step-title.sh)." >&2
+  echo "No step scripts in ${steps_dir#"$root"/}/ (expected NN-step-title.sh)." >&2
   exit 1
 fi
 
@@ -98,7 +101,7 @@ title() { local n; n=$(basename "$1" .sh); echo "Step ${n%%-*}: ${n#*-}" | tr '-
 run_step() {
   bash "$1"
   local status=$?
-  echo "-- exit $status, output: ${scratch#"$root"/}/output.out"
+  echo "-- exit $status, output: ${steps_dir#"$root"/}/output.out"
   return "$status"
 }
 
