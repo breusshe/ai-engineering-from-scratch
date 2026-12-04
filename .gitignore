@@ -159,3 +159,6 @@ site/landscape-logos-*.bin
 site/playground/dist/
 site/playground-map.json
 site/playground-licenses.txt
+
+# Output the lesson step scripts write on each run (run-steps.sh)
+phases/*/*/scratch/ai-scripted/output.out
