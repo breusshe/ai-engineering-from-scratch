@@ -4,7 +4,7 @@
 git checkout experiment/new-optimizer
 
 # ... make changes, commit ...
-echo "# Some 'code' added to this file to show changes do happen.'"
+echo "# Some 'code' added to this file to show changes do happen.'" >> file.py
 
 git checkout main
 git merge experiment/new-optimizer
