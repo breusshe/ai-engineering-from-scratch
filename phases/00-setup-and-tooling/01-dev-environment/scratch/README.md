@@ -1,15 +1,16 @@
 # Lesson 00-01 manual step scripts
 
-I wrote these scripts by hand, copying the commands from each step of the
-lesson's Build It section (`../../docs/en.md`) into its own file. They work on
-a machine where everything is already set up, but they have bugs that show up
-on a fresh machine, on a second run, or when they're run from the wrong folder.
+I wrote the scripts in `manual/` by hand, copying the commands from each step
+of the lesson's Build It section (`../docs/en.md`) into its own file. They
+work on a machine where everything is already set up, but they have bugs that
+show up on a fresh machine, on a second run, or when they're run from the wrong
+folder.
 
-The fixed versions are in `../ai-scripted/`, and `run-steps.sh` at the
-repository root runs those. These manual scripts are kept to show what changed
+The fixed versions are in `ai-scripted/`, and `run-steps.sh` at the
+repository root runs those. The manual scripts are kept to show what changed
 and why.
 
-## Files
+## Files in manual/
 
 | File | Lesson step |
 |---|---|
@@ -113,7 +114,7 @@ Both folders have one script per Build It step, in the same order, running the
 same lesson commands. The `ai-scripted/` versions wrap those commands with the
 fixes for the bugs above.
 
-| | `manual/` (this folder) | `../ai-scripted/` |
+| | `manual/` | `ai-scripted/` |
 |---|---|---|
 | Written by | Me, copied from the lesson | Claude, then revised |
 | File names | Same as `ai-scripted/`, plus `-verify.py` files | The full step titles from the lesson |
@@ -128,10 +129,10 @@ fixes for the bugs above.
 | How to run | `./NN-name.sh`, one at a time | `./run-steps.sh 00 01` from the repository root |
 | Permissions | Executable | Not executable; the runner starts them with `bash` |
 
-`run-steps.sh` only looks in `ai-scripted/`. It never runs the scripts in this
-folder.
+`run-steps.sh` only looks in `ai-scripted/`. It never runs the scripts in
+`manual/`.
 
-## Running these scripts
+## Running the manual scripts
 
 From the repository root:
 
