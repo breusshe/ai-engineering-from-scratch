@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Lesson 00-01, Build It, Step 4: Rust.
 set -euo pipefail
-. "$(dirname "$0")/_output.sh"
+# Load the shared output helper from scratch/ at the repository root,
+# five folders up from this lesson's scratch/ai-scripted/ folder.
+. "$(dirname "$0")/../../../../../scratch/_output.sh"
 
 # Install Rust unless it's already on PATH or in the folder rustup uses.
 if ! command -v rustc >/dev/null && [ ! -x "$HOME/.cargo/bin/rustc" ]; then

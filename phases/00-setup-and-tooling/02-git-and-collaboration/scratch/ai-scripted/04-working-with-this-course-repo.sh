@@ -6,7 +6,9 @@
 # your fork has none), and pushes it. With no folder given, the clone goes into
 # a temporary folder that is deleted at the end.
 set -euo pipefail
-. "$(dirname "$0")/_output.sh"
+# Load the shared output helper from scratch/ at the repository root,
+# five folders up from this lesson's scratch/ai-scripted/ folder.
+. "$(dirname "$0")/../../../../../scratch/_output.sh"
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
 # Your fork's URL, taken from this clone, so there's nothing to fill in.

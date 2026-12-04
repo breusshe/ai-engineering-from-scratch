@@ -2,7 +2,9 @@
 # Lesson 00-01, Build It, Step 2: Python with uv.
 # Uses one .venv at the repository root and keeps it if it already exists.
 set -euo pipefail
-. "$(dirname "$0")/_output.sh"
+# Load the shared output helper from scratch/ at the repository root,
+# five folders up from this lesson's scratch/ai-scripted/ folder.
+. "$(dirname "$0")/../../../../../scratch/_output.sh"
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
 # Install uv unless it's already on PATH or in the folder its installer uses.

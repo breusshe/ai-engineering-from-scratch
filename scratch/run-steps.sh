@@ -3,7 +3,7 @@
 # Usage: ./scratch/run-steps.sh PP LL   (for example: ./scratch/run-steps.sh 00 01)
 # Step scripts live in phases/PP-*/LL-*/scratch/ai-scripted/ and are named
 # NN-step-title.sh. Each step script copies its own output to output.out in
-# that same folder (see ai-scripted/_output.sh).
+# that same folder (see scratch/_output.sh, next to this script).
 
 # Safety options:
 #   -u          stop on an unset variable (catches typos in variable names)
@@ -71,8 +71,8 @@ steps_dir="$lesson_dir/scratch/ai-scripted"
 
 # Every file in scratch/ai-scripted/ whose name starts with two digits and a
 # hyphen and ends in .sh. Wildcards expand in alphabetical order, so the
-# two-digit prefix puts the steps in order. Helper files such as _output.sh and
-# RUN.sh don't match, so they are never offered as steps.
+# two-digit prefix puts the steps in order. Other files, such as RUN.sh, don't
+# match, so they are never offered as steps.
 steps=("$steps_dir"/[0-9][0-9]-*.sh)
 if [ ${#steps[@]} -eq 0 ]; then
   # "${steps_dir#"$root"/}" removes the repo root from the front of the path,

@@ -163,7 +163,9 @@ cd ~/ai-engineering-from-scratch
 ```
 
 It goes through the steps one at a time with a run, skip, view, back or quit
-menu, and saves everything they print to `ai-scripted/output.out`.
+menu, and saves everything they print to `ai-scripted/output.out`. The
+shared helper that saves the output, `scratch/_output.sh` at the repository
+root, is described in `scratch/README.md` there.
 
 | Script | What it does |
 |---|---|
@@ -171,7 +173,6 @@ menu, and saves everything they print to `ai-scripted/output.out`.
 | `02-the-daily-workflow.sh` | Creates `experiment/new-optimizer` from `main`, commits a small perceptron `file.py` to it, and pushes the branch. The branch is kept. |
 | `03-branching-for-experiments.sh` | Adds a line to `file.py` on `experiment/new-optimizer`, commits it, and merges the branch into your local `main`. `main` isn't pushed. Prints the command to undo the merge. |
 | `04-working-with-this-course-repo.sh` | Clones your fork into a temporary folder, switches to your existing `my-progress`, and pushes it. The temporary clone is deleted at the end. |
-| `_output.sh` | Helper that every step loads. It saves output to `output.out` and runs a step's clean-up when it exits. |
 
 Before steps 02 and 03, commit or stash any changes to tracked files: both
 refuse to start with uncommitted changes, because switching branches would

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Lesson 00-01, Build It, Step 3: Node.js with pnpm.
 set -euo pipefail
-. "$(dirname "$0")/_output.sh"
+# Load the shared output helper from scratch/ at the repository root,
+# five folders up from this lesson's scratch/ai-scripted/ folder.
+. "$(dirname "$0")/../../../../../scratch/_output.sh"
 
 # Install fnm unless it's already on PATH or in the folder its installer uses.
 if ! command -v fnm >/dev/null && [ ! -x "$HOME/.local/share/fnm/fnm" ]; then
