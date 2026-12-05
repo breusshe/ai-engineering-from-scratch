@@ -1,0 +1,77 @@
+# Step 1: Pick your interface (VS Code)
+
+The lesson's third option is VS Code with the Jupyter extension. It has no
+install command to put in a script, so this note gives the steps instead. Like
+JupyterLab and Jupyter Notebook, it opens and saves the same `.ipynb` files.
+
+## What gets installed
+
+| Extension | ID | Why |
+|---|---|---|
+| Jupyter | `ms-toolsai.jupyter` | Opens, runs and saves notebooks inside VS Code |
+| Python | `ms-python.python` | Finds Python environments such as the repository's `.venv` |
+
+Installing Jupyter also adds a few small companion extensions it depends on,
+such as Jupyter Keymap and Jupyter Notebook Renderers.
+
+## Install from VS Code
+
+1. Open the Extensions view: **View > Extensions**, or `Ctrl+Shift+X`.
+2. Search for `Jupyter`.
+3. Choose the one published by **Microsoft** (ID `ms-toolsai.jupyter`) and
+   select **Install**.
+4. Search for `Python`, choose the one published by **Microsoft** (ID
+   `ms-python.python`), and select **Install**.
+
+## Install from the terminal
+
+The `code` command does the same thing:
+
+```bash
+code --install-extension ms-toolsai.jupyter
+code --install-extension ms-python.python
+```
+
+To check that they're installed:
+
+```bash
+code --list-extensions | grep -E 'ms-toolsai.jupyter|ms-python.python'
+```
+
+Extensions belong to a VS Code profile. Both commands use the profile VS Code
+opens by default. To install into another profile, add
+`--profile "Profile Name"`. The `Python Clean Template` profile in
+`../python-clean.code-profile` already lists both extensions, so importing that
+profile installs them too (see `../SUMMARY.md`).
+
+## Run a notebook with the repository's .venv
+
+A notebook runs its code in a *kernel*, a Python process in the environment
+you choose. VS Code needs the `ipykernel` package in that environment. The
+repository's `.venv` already has it (`requirements.txt` installs `jupyter`,
+which includes it). To add it to a different environment:
+
+```bash
+uv pip install ipykernel
+```
+
+Then:
+
+1. Open the repository folder in VS Code (**File > Open Folder**).
+2. Create a notebook: **File > New File**, then **Jupyter Notebook**, or open
+   any `.ipynb` file.
+3. Select **Select Kernel** in the top-right corner of the notebook, then
+   **Python Environments**, then the `.venv` in the repository root.
+4. Type `print("hello")` in the first cell and press `Shift+Enter` to run it.
+   The output appears under the cell.
+
+## Checks if something doesn't work
+
+- **No "Jupyter Notebook" in File > New File:** the Jupyter extension isn't
+  installed or is disabled in the current profile. Check the Extensions view.
+- **`.venv` isn't in the kernel list:** the Python extension isn't installed,
+  or VS Code was opened on a subfolder instead of the repository root.
+- **"Running cells requires the ipykernel package":** install `ipykernel` into
+  the selected environment, as above. VS Code also offers to install it.
+- **Extensions download slowly or hang:** see `../fixPythonProfiles.sh` and
+  `../SUMMARY.md`, which make the system try IPv4 before IPv6.
