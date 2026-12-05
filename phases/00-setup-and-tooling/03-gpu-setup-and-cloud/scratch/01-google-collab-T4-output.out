@@ -1,0 +1,134 @@
+============================================================================
+Cell #01
+============================================================================
+
+!nvidia-smi
+
+============================================================================
+
+Tue Dec  1 00:12:09 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   57C    P8             11W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+============================================================================
+
+============================================================================
+Cell #02
+============================================================================
+
+import time
+
+
+def _sync(backend):
+    """Block until queued GPU work finishes, for accurate timing."""
+    if backend == "cuda":
+        import torch
+        torch.cuda.synchronize()
+    elif backend == "mps":
+        import torch
+        torch.mps.synchronize()
+
+
+def check_gpu():
+    try:
+        import torch
+    except ImportError:
+        print("PyTorch not installed. Run: pip install torch")
+        return
+
+    print("=== GPU Check ===\n")
+    print(f"PyTorch version: {torch.__version__}")
+    print(f"CUDA available: {torch.cuda.is_available()}")
+    print(f"MPS (Apple Silicon) available: {torch.backends.mps.is_available()}")
+
+    if torch.cuda.is_available():
+        backend = "cuda"
+    elif torch.backends.mps.is_available():
+        backend = "mps"
+    else:
+        print("\nNo GPU detected. That's fine for most lessons.")
+        print("For GPU-heavy lessons, use Google Colab (free).")
+        return
+
+    props = None
+    if backend == "cuda":
+        print(f"CUDA version: {torch.version.cuda}")
+        print(f"GPU: {torch.cuda.get_device_name(0)}")
+        props = torch.cuda.get_device_properties(0)
+        print(f"Memory: {props.total_memory / 1e9:.1f} GB")
+        print(f"Compute capability: {props.major}.{props.minor}")
+    else:
+        print("GPU: Apple Silicon (MPS) — unified memory shared with system RAM")
+
+    print("\n=== CPU vs GPU Benchmark ===\n")
+    size = 4000
+
+    a = torch.randn(size, size)
+    b = torch.randn(size, size)
+
+    start = time.time()
+    _ = a @ b
+    cpu_time = time.time() - start
+    print(f"CPU matrix multiply ({size}x{size}): {cpu_time:.3f}s")
+
+    a_gpu = a.to(backend)
+    b_gpu = b.to(backend)
+    _sync(backend)
+
+    start = time.time()
+    _ = a_gpu @ b_gpu
+    _sync(backend)
+    gpu_time = time.time() - start
+    print(f"GPU matrix multiply ({size}x{size}): {gpu_time:.3f}s")
+    print(f"Speedup: {cpu_time / gpu_time:.0f}x")
+
+    if props is not None:
+        vram_gb = props.total_memory / 1e9
+        params_fp16 = vram_gb * 1e9 / 2
+        params_billions = params_fp16 / 1e9
+        print(f"\nEstimated max model size (fp16): ~{params_billions:.0f}B parameters")
+    else:
+        print("\nApple Silicon shares memory with the system; max model size depends")
+        print("on total RAM, not a dedicated VRAM pool.")
+
+
+if __name__ == "__main__":
+    check_gpu()
+
+============================================================================
+
+=== GPU Check ===
+
+PyTorch version: 2.14.1+cu130
+CUDA available: True
+MPS (Apple Silicon) available: False
+CUDA version: 13.0
+GPU: Tesla T4
+Memory: 15.6 GB
+Compute capability: 7.5
+
+=== CPU vs GPU Benchmark ===
+
+CPU matrix multiply (4000x4000): 1.212s
+GPU matrix multiply (4000x4000): 0.046s
+Speedup: 26x
+
+Estimated max model size (fp16): ~8B parameters
+
