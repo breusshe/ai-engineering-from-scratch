@@ -12,5 +12,11 @@ set -euo pipefail
 # everything this script prints to output.out in this folder.
 . "$(dirname "$0")/../../../../../scratch/_output.sh"
 
-pip install jupyterlab
-jupyter lab
+# uv installs into the repository's .venv, which it finds by looking in the
+# folder you run this from and the folders above it. Plain pip isn't on the
+# PATH in a uv-made environment.
+uv pip install jupyterlab
+
+# uv run starts the program from that same .venv, without activating it.
+# The server keeps running until you press Ctrl+C.
+uv run jupyter lab
