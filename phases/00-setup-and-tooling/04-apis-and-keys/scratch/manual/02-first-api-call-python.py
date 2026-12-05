@@ -1,6 +1,11 @@
 import os
 
 import anthropic
+from dotenv import load_dotenv
+
+# Read ANTHROPIC_API_KEY from the .env file in the repository root. With no
+# arguments, load_dotenv() searches this script's folder and each folder above it.
+load_dotenv()
 
 client = anthropic.Anthropic()
 
