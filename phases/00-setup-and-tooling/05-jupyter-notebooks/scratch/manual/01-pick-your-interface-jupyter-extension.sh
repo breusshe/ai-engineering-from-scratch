@@ -12,7 +12,15 @@ set -euo pipefail
 # everything this script prints to output.out in this folder.
 . "$(dirname "$0")/../../../../../scratch/_output.sh"
 
+echo
+echo "Installing the Jupyter extension..."
 code --install-extension ms-toolsai.jupyter
-code --install-extension ms-python.python
-code --list-extensions | grep -E 'ms-toolsai.jupyter|ms-python.python'
 
+echo
+echo "Installing the Python extension..."
+code --install-extension ms-python.python
+
+echo
+echo "Make sure the extensions are installed:"
+echo
+code --list-extensions | grep -E 'ms-toolsai.jupyter|ms-python.python'
