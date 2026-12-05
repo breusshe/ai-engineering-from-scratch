@@ -162,6 +162,8 @@ site/playground/dist/
 site/playground-map.json
 site/playground-licenses.txt
 
-# Output logs that lesson scripts write on each run (scratch/_output.sh and
-# similar), at any depth inside a lesson folder
-phases/*/*/**/output.out
+# Output logs that scripts write on each run (scratch/_output.sh and
+# similar). **/ matches output.out in any folder of the project. Names that
+# only end in output.out, such as 01-google-collab-T4-output.out, are not
+# matched.
+**/output.out
