@@ -1,0 +1,1 @@
+Step 01 only contains steps to make the API Keys part of the local environment so the Anthropic python module will work.  I used the .env file route and saved the file to the project root folder.
