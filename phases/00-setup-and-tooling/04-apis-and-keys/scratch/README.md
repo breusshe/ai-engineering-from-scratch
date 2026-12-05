@@ -17,7 +17,7 @@ This README covers two parts of this folder for lesson 00-04 (APIs and keys),
 | `02-first-api-call-python.py` | Step 2: First API call (Python) | Yes, but only because of the `ant` sign-in (see below) |
 | `03-first-api-call-typescript.ts` | Step 3: First API call (TypeScript) | No: the TypeScript SDK isn't installed |
 | `04-raw-http-no-sdk.py` | Step 4: Raw HTTP (no SDK) | No: the key isn't in the environment |
-| `output.out` | | Output of the run after the install scripts (see below) |
+| `output.out` | | Output of the run after the install scripts (see below). Not committed. |
 
 ## What each step does
 
@@ -89,7 +89,8 @@ These are the results from before I ran the
 
 I ran the same three commands again after running both install scripts.
 `manual/output.out` holds this run: each command, everything it printed and
-its exit code. No keys appear in it.
+its exit code. No keys appear in it. Like every `output.out` in a lesson, it
+stays on my machine: `.gitignore` keeps it out of git.
 
 | Step | Result |
 |---|---|
@@ -176,7 +177,8 @@ bash install-extra-requirements.sh
 
 ### What output.out shows
 
-The last run of each script:
+The last run of each script, from the `output.out` in this folder (kept out
+of git by `.gitignore`, like the one in `manual/`):
 
 | Script | Result |
 |---|---|

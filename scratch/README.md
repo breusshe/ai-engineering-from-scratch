@@ -104,5 +104,6 @@ After each step, the runner prints this path along with the step's exit code.
 - Running a step on its own with `bash NN-step-title.sh` writes to the same
   file, because `_output.sh` takes the path from the step script's location
   (`$0`), not from the folder you run it in or from its own location.
-- `.gitignore` excludes it (`phases/*/*/scratch/ai-scripted/output.out`), so
-  it is never committed.
+- `.gitignore` excludes it with `phases/*/*/**/output.out`, which matches an
+  `output.out` at any depth inside any lesson folder, so it is never
+  committed.
