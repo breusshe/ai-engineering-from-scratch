@@ -162,5 +162,6 @@ site/playground/dist/
 site/playground-map.json
 site/playground-licenses.txt
 
-# Output the lesson step scripts write on each run (run-steps.sh)
-phases/*/*/scratch/ai-scripted/output.out
+# Output logs that lesson scripts write on each run (scratch/_output.sh and
+# similar), at any depth inside a lesson folder
+phases/*/*/**/output.out
