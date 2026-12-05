@@ -29,18 +29,26 @@ All three scripts start the same way:
   five folders up from `manual/`. Everything a script prints goes to the
   screen and to `manual/output.out`, under a header line with the date, time
   and script name.
+- Before each section, they print a message saying what comes next, such as
+  `Installing JupyterLab into .venv...`, with a blank line between sections.
+  Each install is followed by a check, so `output.out` shows what happened
+  and that it worked.
 
 ### 01-pick-your-interface-jupyterlab.sh
 
 1. Installs JupyterLab into the repository's `.venv` with
    `uv pip install jupyterlab`.
-2. Starts it with `uv run jupyter lab`. JupyterLab is the full notebook IDE:
+2. Checks the install with `uv pip show jupyterlab` (name, version and
+   location).
+3. Checks that the program runs with `uv run jupyter lab --version`.
+4. Starts it with `uv run jupyter lab`. JupyterLab is the full notebook IDE:
    tabs, a file browser and a terminal in the browser.
 
 ### 01-pick-your-interface-jupyternotebook.sh
 
-The same two steps for the classic, simpler interface:
-`uv pip install notebook`, then `uv run jupyter notebook`.
+The same four steps for the classic, simpler interface:
+`uv pip install notebook`, `uv pip show notebook`,
+`uv run jupyter notebook --version`, then `uv run jupyter notebook`.
 
 Both Jupyter commands start a local server and print its address, such as
 `http://localhost:8888/lab?token=...`. They normally open that address in
@@ -50,8 +58,8 @@ the folder you ran the script from.
 
 ### 01-pick-your-interface-jupyter-extension.sh
 
-Installs the two VS Code extensions with the `code` command, then lists them
-to confirm:
+Installs the two VS Code extensions with the `code` command, one section
+each, then lists them with `code --list-extensions` to confirm:
 
 - `ms-toolsai.jupyter`, the Jupyter extension
 - `ms-python.python`, which lets VS Code find the repository's `.venv`
@@ -93,25 +101,25 @@ failed too. Exit code 127 means "command not found".
 
 ### After the fixes
 
-`manual/output.out` holds both runs, before and after: each command,
+`manual/output.out` holds every run, before and after: each command,
 everything it printed and its exit code. Like every `output.out` in a lesson,
-it stays on my machine: `.gitignore` keeps it out of git.
+it stays on my machine: `.gitignore` keeps it out of git. The last run of each
+script is the one below, with the progress messages and checks.
 
-| Script | Result |
-|---|---|
-| JupyterLab | `Checked 1 package` (already installed, so nothing changed). JupyterLab started at `http://localhost:8888/lab`. Stopped cleanly, exit 0. |
-| Jupyter Notebook | `Checked 1 package`. Jupyter Notebook started at `http://localhost:8888/tree`. Stopped cleanly, exit 0. |
-| VS Code extension | Installed `ms-toolsai.jupyter` v2025.9.1 and `ms-python.python` v2026.10.0, plus the extensions they depend on. The check listed both. Exit 0. |
+| Script | Install | Checks | Server |
+|---|---|---|---|
+| JupyterLab | `Checked 1 package`: already installed, nothing changed | `uv pip show`: jupyterlab 4.6.7 in `.venv`. `--version`: 4.6.7 | Started at `http://localhost:8888/lab`. Stopped cleanly, exit 0. |
+| Jupyter Notebook | `Checked 1 package`: already installed, nothing changed | `uv pip show`: notebook 7.6.5 in `.venv`. `--version`: 7.6.5 | Started at `http://localhost:8888/tree`. Stopped cleanly, exit 0. |
+| VS Code extension | Both reported `already installed` (v2025.9.1 and v2026.10.0) | `code --list-extensions` listed both | No server. Exit 0. |
 
-Both ran JupyterLab 4.6.7 and Notebook 7.6.5 from `.venv`, on Jupyter Server
-2.21.1.
+Both servers ran on Jupyter Server 2.21.1, serving files from `manual/`.
 
 The server's address includes a `token=` value, a one-time password for that
 server. The tokens in `output.out` stopped working when the servers stopped.
 
 ### VS Code extension script
 
-Running `01-pick-your-interface-jupyter-extension.sh` installed the
+The first run of `01-pick-your-interface-jupyter-extension.sh` installed the
 extensions into my default VS Code profile, which had neither before. Each
 `code --install-extension` also installed the extensions the main one depends
 on:
@@ -121,11 +129,14 @@ on:
 | `code --install-extension ms-toolsai.jupyter` | Jupyter v2025.9.1, Jupyter Keymap, Jupyter Notebook Renderers, Jupyter Cell Tags, Jupyter Slide Show |
 | `code --install-extension ms-python.python` | Python v2026.10.0, Pylance, Python Debugger, Python Environments |
 
+Running it again only reports each extension as `already installed`. To
+update to a newer version, `code --install-extension` needs `--force`.
+
 Two things in the output look like problems but aren't:
 
-- Each `code` command printed a `DeprecationWarning` about `url.parse()`. It
-  comes from inside the `code` command itself, not the script, and doesn't
-  affect the install.
+- In the first run, each `code` command printed a `DeprecationWarning` about
+  `url.parse()`. It comes from inside the `code` command itself, not the
+  script, and doesn't affect the install. The second run didn't print it.
 - The final check listed four extensions, not two. The `grep` pattern
   `ms-toolsai.jupyter` also matches `ms-toolsai.jupyter-keymap` and
   `ms-toolsai.jupyter-renderers`, because the names start the same way.
