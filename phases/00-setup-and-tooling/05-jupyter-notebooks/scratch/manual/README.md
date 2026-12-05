@@ -1,13 +1,13 @@
 # Lesson 00-05 scratch files
 
 This README covers `manual/`: the scripts for Build It step 1 of lesson 00-05
-(Jupyter notebooks), `../docs/en.md`. Step 1 offers three ways to work with
+(Jupyter notebooks), `../../docs/en.md`. Step 1 offers three ways to work with
 notebooks, so there is one file for each. The two Jupyter scripts started as
 exact copies of the lesson's commands, and have since been fixed to use `uv`
 (see [Fixes](#fixes-made-to-the-manual-scripts)).
 
-The other files in this folder are covered elsewhere: `SUMMARY.md` explains
-`fixPythonProfiles.sh` and `python-clean.code-profile`.
+The other files in `scratch/` are in `../fix-vscode-profile/`, and its
+`SUMMARY.md` explains them.
 
 ## Files in manual/
 
@@ -149,7 +149,8 @@ Both are fixed; see the next section for how.
   which doesn't put `pip` in the environment, and scripts don't activate
   `.venv` anyway. So `pip install` fails with `command not found`.
 - **`jupyter` isn't on the PATH either.** JupyterLab and Notebook were already
-  installed in `.venv` (from `requirements.txt`), at `.venv/bin/jupyter`. But
+  installed in `.venv` (from `../fix-vscode-profile/requirements.txt`), at
+  `.venv/bin/jupyter`. But
   without activating `.venv`, the shell can't find `jupyter`, so the second
   line fails too.
 
