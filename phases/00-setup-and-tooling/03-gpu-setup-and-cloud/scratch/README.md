@@ -3,6 +3,11 @@
 Code from lesson 00-03 (GPU setup and cloud), `../docs/en.md`. Each file
 started as an exact copy of one of the lesson's code blocks.
 
+This lesson has no `ai-scripted/` folder, so `scratch/run-steps.sh 00 03`
+finds no steps. The lesson is about using a GPU, and my machine doesn't have
+one, so its main step can't run locally. On my machine the benchmark can only
+time the CPU, so I ran it on Google Colab instead (see below).
+
 ## Files
 
 | File | Lesson section | Changed from the lesson? |
