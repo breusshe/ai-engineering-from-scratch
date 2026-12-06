@@ -1,7 +1,133 @@
-# Lesson 00-05 scratch files
+# Lesson 00-05 Notes
 
-This README covers `manual/`: my files for the Build It steps of lesson 00-05
-(Jupyter notebooks), `../../docs/en.md`.
+## Scratch Files Summary
+
+Helper files for setting up a clean Python and Jupyter workspace in VS Code on Linux. They're in [`fix-vscode-profile/`](fix-vscode-profile/), next to `manual/`.
+
+| File | Type | Purpose |
+|------|------|---------|
+| [`fixPythonProfiles.sh`](fix-vscode-profile/fixPythonProfiles.sh) | Bash script | Makes the system prefer IPv4 over IPv6 when it resolves hostnames |
+| [`python-clean.code-profile`](fix-vscode-profile/python-clean.code-profile) | VS Code profile export (JSON) | A reusable "Python Clean Template" profile with settings, snippets, and extensions |
+| [`requirements.txt`](fix-vscode-profile/requirements.txt) | pip requirements | The Python packages for the notebooks: `numpy`, `matplotlib`, `jupyter` and `pandas` |
+
+---
+
+### `fixPythonProfiles.sh`
+
+```bash
+#!/bin/bash
+
+sudo sed -i 's/#precedence ::ffff:0:0\/96  100/precedence ::ffff:0:0\/96  100/' /etc/gai.conf
+```
+
+#### What it does
+
+- Edits `/etc/gai.conf`, the glibc config file that controls address sorting for `getaddrinfo()` (RFC 6724).
+- Uncomments the line `precedence ::ffff:0:0/96  100`. This gives IPv4-mapped addresses the highest precedence, so programs try IPv4 before IPv6.
+- Needs `sudo` because `/etc/gai.conf` is owned by root.
+
+#### Why it helps
+
+On networks where IPv6 is advertised but does not work, connections stall until the IPv6 attempt times out. The symptoms include slow or hanging VS Code Marketplace downloads (for example when you import a profile and its extensions install), slow `pip install`, and slow kernel or package downloads. With IPv4 first, these connections succeed at once.
+
+#### Notes
+
+- The change is system-wide and takes effect for new processes. No reboot is needed. Restart VS Code to pick it up.
+- The `sed` pattern must match the commented line exactly, including the **two spaces** before `100`. If your distro formats the line differently, the script does nothing and prints no error. Check with:
+
+  ```bash
+  grep precedence /etc/gai.conf
+  ```
+
+- To undo it, put the `#` back in front of the line.
+- Run it from `fix-vscode-profile/` with `./fixPythonProfiles.sh` (the file is already executable), or from `manual/` with `../fix-vscode-profile/fixPythonProfiles.sh`.
+
+---
+
+### `python-clean.code-profile`
+
+A VS Code **Profile** export named **Python Clean Template** (icon: `snake`). To import it, open the Command Palette and run **Profiles: Import Profile...**, then select this file. Disable GitHub Copilot Chat first, or the import fails. See [Activating Copilot after import](#activating-copilot-after-import).
+
+#### Settings
+
+```json
+{
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.fixAll": ["source.unusedImports"],
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "workbench.startupEditor": "none",
+    "chat.disableAIFeatures": true
+}
+```
+
+| Setting | Effect |
+|---------|--------|
+| `python.analysis.autoImportCompletions` | Pylance suggests symbols that are not imported yet and adds the import for you |
+| `python.analysis.fixAll` | **Fix All** removes unused imports |
+| `editor.defaultFormatter` | Ruff formats code |
+| `workbench.startupEditor` | VS Code opens with no Welcome page |
+| `chat.disableAIFeatures` | Turns off VS Code's built-in AI chat features (see [Activating Copilot after import](#activating-copilot-after-import)) |
+
+#### Snippets (`python.json`)
+
+25 Python snippets. Each one inserts a code block with tab stops for its blanks.
+
+| Group | Prefixes |
+|-------|----------|
+| Conditionals | `if`, `if/else`, `elif`, `else` |
+| Loops | `while`, `while/else`, `for`, `for/else` |
+| Exceptions | `try/except`, `try/finally`, `try/except/else`, `try/except/finally`, `try/except/else/finally` |
+| Functions and classes | `def`, `def(class method)`, `def(static class method)`, `def(abstract class method)`, `class`, `lambda` |
+| Async | `async/def`, `async/for`, `async/for/else`, `async/with` |
+| Other | `with`, `__main__` |
+
+#### Extensions
+
+| Category | Extensions |
+|----------|------------|
+| Python core | `ms-python.python`, `ms-python.vscode-pylance`, `ms-python.debugpy`, `ms-python.vscode-python-envs` |
+| Python helpers | `charliermarsh.ruff`, `kevinrose.vsc-python-indent`, `njpwerner.autodocstring`, `mukundan.python-docs` |
+| Jupyter | `ms-toolsai.jupyter`, `ms-toolsai.jupyter-keymap`, `ms-toolsai.jupyter-renderers`, `ms-toolsai.vscode-jupyter-cell-tags`, `ms-toolsai.vscode-jupyter-slideshow` |
+| AI assistants | `anthropic.claude-code`, `andrepimenta.claude-code-chat`, `huggingface.huggingface-vscode-chat`, `github.copilot-chat` (**disabled**) |
+| Remote and containers | `ms-vscode-remote.remote-containers`, `ms-vscode-remote.remote-ssh`, `ms-vscode-remote.remote-ssh-edit`, `ms-vscode-remote.remote-wsl`, `ms-vscode-remote.vscode-remote-extensionpack`, `ms-vscode.remote-explorer`, `ms-vscode.remote-server`, `ms-azuretools.vscode-docker`, `ms-kubernetes-tools.vscode-kubernetes-tools` |
+| Other languages and formats | `golang.go`, `esbenp.prettier-vscode`, `tamasfe.even-better-toml`, `wholroyd.jinja` |
+| Productivity | `alefragnani.bookmarks` |
+
+#### Activating Copilot after import
+
+> **Important:** You must disable GitHub Copilot Chat **before** you import this profile. Otherwise the import fails.
+
+##### Why the import fails
+
+Current versions of VS Code load GitHub Copilot Chat automatically every time VS Code opens. The profile was exported with its own record of `github.copilot-chat`, and importing the profile tries to install that recorded version. That version is older than the one VS Code already has loaded, so the install of the older Copilot Chat fails, and the profile import fails with it.
+
+The template avoids the conflict by marking `github.copilot-chat` as **disabled** and by setting `"chat.disableAIFeatures": true`. VS Code then skips Copilot Chat during the import. This only works if Copilot Chat is also disabled in the VS Code instance that does the import.
+
+##### Steps
+
+1. **Before import, disable Copilot Chat.** In the Extensions view (`Ctrl+Shift+X`), find **GitHub Copilot Chat** (`github.copilot-chat`) and select **Disable**. Reload the window (**Developer: Reload Window**).
+2. **Import the profile.** Open the Command Palette (`Ctrl+Shift+P`), run **Profiles: Import Profile...**, and select `fix-vscode-profile/python-clean.code-profile`.
+3. **After import, enable the extension by hand.** In the Extensions view, find **GitHub Copilot Chat** and select **Enable**. VS Code uses the version that ships with it, not the older one recorded in the profile. Enabling it also sets `chat.disableAIFeatures` back to `false` automatically, so you do not need to change that setting yourself.
+4. **Reload the window** if Copilot Chat does not appear right away.
+
+#### Global state
+
+The export also stores UI layout state: which panels and views are visible, and the order of the Activity Bar items. This keeps the workbench layout the same on every machine that imports the profile.
+
+---
+
+### How the two files fit together
+
+1. Run `fix-vscode-profile/fixPythonProfiles.sh` once so that network calls do not stall on broken IPv6.
+2. Disable GitHub Copilot Chat, then import `fix-vscode-profile/python-clean.code-profile` in VS Code (see [Activating Copilot after import](#activating-copilot-after-import)). Its ~30 extensions then download from the Marketplace without timeouts.
+3. Open the lesson notebooks with a consistent Python and Jupyter setup.
+
+---
+
+## Scratch files
+
+This section covers `manual/`: my files for the Build It steps of lesson 00-05
+(Jupyter notebooks), [`../docs/en.md`](../docs/en.md).
 
 - **Step 1: Pick your interface.** The lesson offers three ways to work with
   notebooks, so there is one file for each. The two Jupyter scripts started as
@@ -16,10 +142,10 @@ This README covers `manual/`: my files for the Build It steps of lesson 00-05
   lesson's magic commands, with the changes this setup needed (see
   [Step 4](#step-4-magic-commands)).
 
-The other files in `scratch/` are in `../fix-vscode-profile/`, and its
-`SUMMARY.md` explains them.
+The other files in `scratch/` are in [`fix-vscode-profile/`](fix-vscode-profile/), and
+[Scratch Files Summary](#scratch-files-summary) above explains them.
 
-## Files in manual/
+### Files in manual/
 
 | File | Step | What it is |
 |---|---|---|
@@ -36,7 +162,7 @@ The other files in `scratch/` are in `../fix-vscode-profile/`, and its
 | `requirements.txt` | 2 to 4 | Installs `ipykernel`, which VS Code needs to run notebook cells |
 | `output.out` | 1 | Output of the step 1 runs below. Not committed. |
 
-## Step 1: What each script does
+### Step 1: What each script does
 
 All three scripts start the same way:
 
@@ -51,7 +177,7 @@ All three scripts start the same way:
   Each install is followed by a check, so `output.out` shows what happened
   and that it worked.
 
-### 01-pick-your-interface-jupyterlab.sh
+#### 01-pick-your-interface-jupyterlab.sh
 
 1. Installs JupyterLab into the repository's `.venv` with
    `uv pip install jupyterlab`.
@@ -61,7 +187,7 @@ All three scripts start the same way:
 4. Starts it with `uv run jupyter lab`. JupyterLab is the full notebook IDE:
    tabs, a file browser and a terminal in the browser.
 
-### 01-pick-your-interface-jupyternotebook.sh
+#### 01-pick-your-interface-jupyternotebook.sh
 
 The same four steps for the classic, simpler interface:
 `uv pip install notebook`, `uv pip show notebook`,
@@ -73,7 +199,7 @@ your browser. The server keeps running until you press `Ctrl+C` (twice to skip
 the "Shutdown this Jupyter server?" question), and the file browser starts in
 the folder you ran the script from.
 
-### 01-pick-your-interface-jupyter-extension.sh
+#### 01-pick-your-interface-jupyter-extension.sh
 
 Installs the two VS Code extensions with the `code` command, one section
 each, then lists them with `code --list-extensions` to confirm:
@@ -84,7 +210,7 @@ each, then lists them with `code --list-extensions` to confirm:
 `01-pick-your-interface-jupyter-extension-README.md` gives the same steps by
 hand, and explains how to choose `.venv` as the notebook's kernel.
 
-## How I ran them
+### How I ran them
 
 From the `manual/` folder:
 
@@ -98,7 +224,7 @@ bash 01-pick-your-interface-jupyter-extension.sh
 To capture the output without a browser tab opening each time, I ran them
 with `BROWSER=true`, and stopped each server once it printed its address.
 
-### Before the fixes
+#### Before the fixes
 
 The original scripts, exactly as in the lesson:
 
@@ -116,7 +242,7 @@ jupyter lab
 The originals had no `set -e`, so after `pip` failed, the second line ran and
 failed too. Exit code 127 means "command not found".
 
-### After the fixes
+#### After the fixes
 
 `manual/output.out` holds every run, before and after: each command,
 everything it printed and its exit code. Like every `output.out` in a lesson,
@@ -134,7 +260,7 @@ Both servers ran on Jupyter Server 2.21.1, serving files from `manual/`.
 The server's address includes a `token=` value, a one-time password for that
 server. The tokens in `output.out` stopped working when the servers stopped.
 
-### VS Code extension script
+#### VS Code extension script
 
 The first run of `01-pick-your-interface-jupyter-extension.sh` installed the
 extensions into my default VS Code profile, which had neither before. Each
@@ -158,7 +284,7 @@ Two things in the output look like problems but aren't:
   `ms-toolsai.jupyter` also matches `ms-toolsai.jupyter-keymap` and
   `ms-toolsai.jupyter-renderers`, because the names start the same way.
 
-## Bugs and problems found
+### Bugs and problems found
 
 Both are fixed; see the next section for how.
 
@@ -166,11 +292,11 @@ Both are fixed; see the next section for how.
   which doesn't put `pip` in the environment, and scripts don't activate
   `.venv` anyway. So `pip install` fails with `command not found`.
 - **`jupyter` isn't on the PATH either.** JupyterLab and Notebook were already
-  installed in `.venv` (from `../fix-vscode-profile/requirements.txt`), at
+  installed in `.venv` (from [`fix-vscode-profile/requirements.txt`](fix-vscode-profile/requirements.txt)), at
   `.venv/bin/jupyter`. But without activating `.venv`, the shell can't find
   `jupyter`, so the second line fails too.
 
-## Fixes made to the manual scripts
+### Fixes made to the manual scripts
 
 | Problem | Fix |
 |---|---|
@@ -181,7 +307,7 @@ Both are fixed; see the next section for how.
 The repository has no `pyproject.toml`, so `uv run` uses `.venv` as it is and
 doesn't try to sync or change it.
 
-## Known issues
+### Known issues
 
 - **Run the Jupyter scripts from inside the repository.** uv finds `.venv` by
   searching from the folder you're in. From outside the repository,
@@ -193,7 +319,7 @@ doesn't try to sync or change it.
   the new one picks the next free port, such as 8889. The address it prints
   is always the right one.
 
-## Step 2: Keyboard shortcuts that matter
+### Step 2: Keyboard shortcuts that matter
 
 Step 2 teaches how to operate a notebook from the keyboard. It's all done by
 hand in the Jupyter interface, so there is no script to run or log.
@@ -212,13 +338,13 @@ repository root (a local file that git ignores). The note lists what each of
 its four cells holds.
 
 Running notebook cells needs `ipykernel` in `.venv`. It was already there, and
-`requirements.txt` in this folder installs it on a fresh setup:
+`manual/requirements.txt` installs it on a fresh setup:
 
 ```bash
-uv pip install -r requirements.txt
+uv pip install -r manual/requirements.txt
 ```
 
-## Step 3: Cell types
+### Step 3: Cell types
 
 Step 3 covers the two kinds of cell, and is also done by hand with no script.
 `03-cell-types.md` covers:
@@ -235,7 +361,7 @@ I tried them in VS Code in `03-cell-types.ipynb`: one code cell with the
 NumPy example and three markdown cells. The note lists each cell and the
 output that was saved.
 
-## Step 4: Magic commands
+### Step 4: Magic commands
 
 Step 4 covers magic commands: lines starting with `%` or `%%` that Jupyter
 handles itself, and `!` for shell commands. `04-magic-commands.md` lists the
@@ -253,6 +379,6 @@ lesson's five commands and what changed when I ran them here:
 repository's `.venv`. The note lists each cell's saved output, such as
 `23 μs ± 566 ns per loop` for `%timeit`.
 
-Besides `ipykernel` from `requirements.txt` in this folder, steps 3 and 4 use
+Besides `ipykernel` from `manual/requirements.txt`, steps 3 and 4 use
 NumPy, matplotlib and scikit-learn. All three are in the `requirements.txt` at
-the repository root, so they need no entry in this folder's file.
+the repository root, so they need no entry in `manual/requirements.txt`.
