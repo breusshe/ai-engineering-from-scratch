@@ -141,6 +141,9 @@ This section covers `manual/`: my files for the Build It steps of lesson 00-05
 - **Step 4: Magic commands.** A note and a notebook that runs each of the
   lesson's magic commands, with the changes this setup needed (see
   [Step 4](#step-4-magic-commands)).
+- **Step 5: Display rich output inline.** A note and a notebook that shows a
+  table, a plot and an image under their cells, plus the image file the
+  lesson leaves out (see [Step 5](#step-5-display-rich-output-inline)).
 
 The other files in `scratch/` are in [`fix-vscode-profile/`](fix-vscode-profile/), and
 [Scratch Files Summary](#scratch-files-summary) above explains them.
@@ -159,7 +162,10 @@ The other files in `scratch/` are in [`fix-vscode-profile/`](fix-vscode-profile/
 | `03-cell-types.ipynb` | 3 | The notebook I tried the cell types in |
 | `04-magic-commands.md` | 4 | Note: the magic commands, what I found when trying them, and the notebook's results |
 | `04-magic-commands.ipynb` | 4 | The notebook that runs each magic command |
-| `requirements.txt` | 2 to 4 | Installs `ipykernel`, which VS Code needs to run notebook cells |
+| `05-display-rich-output-inline.md` | 5 | Note: rich output, what I found when trying it, and the notebook's results |
+| `05-display-rich-output-inline.ipynb` | 5 | The notebook that shows a table, a plot and an image inline |
+| `architecture.png` | 5 | The image the step 5 notebook displays: the notebook's plot, saved as a file |
+| `requirements.txt` | 2 to 5 | Installs `ipykernel`, which VS Code needs to run notebook cells |
 | `output.out` | 1 | Output of the step 1 runs below. Not committed. |
 
 ### Step 1: What each script does
@@ -385,3 +391,28 @@ repository's `.venv`. The note lists each cell's saved output, such as
 Besides `ipykernel` from `manual/requirements.txt`, steps 3 and 4 use
 NumPy, matplotlib and scikit-learn. All three are in the `requirements.txt` at
 the repository root, so they need no entry in `manual/requirements.txt`.
+
+### Step 5: Display rich output inline
+
+Step 5 covers rich output: tables, plots and images that a notebook draws
+under the cell instead of showing plain text. `05-display-rich-output-inline.md`
+covers the lesson's three examples and what I found:
+
+| Lesson example | What I found |
+|---|---|
+| A pandas `DataFrame` as the last line of a cell | Works: a formatted HTML table of three models |
+| A matplotlib line plot with `plt.show()` | Works: the plot appears under the cell |
+| `display(Image(filename="architecture.png"))` | The lesson doesn't include `architecture.png`, so the cell fails with `FileNotFoundError`. I saved the plot from the second example as `architecture.png`. |
+
+The image path is relative to the notebook's folder, because every kernel
+starts there, whichever folder Jupyter is started from. So
+`architecture.png` has to stay in `manual/` with the notebook. The note
+explains why, and lists the cases where the path breaks.
+
+`05-display-rich-output-inline.ipynb` runs the three examples in its own
+cells, in order, on the repository's `.venv`. The note lists each cell's
+saved output.
+
+Step 5 uses pandas and matplotlib, from the `requirements.txt` at the
+repository root, and IPython, which comes with `ipykernel` from
+`manual/requirements.txt`.
