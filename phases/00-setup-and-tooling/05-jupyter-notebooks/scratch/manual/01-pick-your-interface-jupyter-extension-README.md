@@ -50,16 +50,16 @@ code --list-extensions | grep -E 'ms-toolsai.jupyter|ms-python.python'
 Extensions belong to a VS Code profile. Both commands use the profile VS Code
 opens by default. To install into another profile, add
 `--profile "Profile Name"`. The `Python Clean Template` profile in
-`../fix-vscode-profile/python-clean.code-profile` already lists both
+[`../fix-vscode-profile/python-clean.code-profile`](../fix-vscode-profile/python-clean.code-profile) already lists both
 extensions, so importing that profile installs them too (see
-`../fix-vscode-profile/SUMMARY.md`).
+[`python-clean.code-profile`](../README.md#python-cleancode-profile) in the scratch folder's README).
 
 ## Run a notebook with the repository's .venv
 
 A notebook runs its code in a *kernel*, a Python process in the environment
 you choose. VS Code needs the `ipykernel` package in that environment. The
 repository's `.venv` already has it: `jupyter`, which includes it, is listed
-in `../fix-vscode-profile/requirements.txt`. To add it to a different
+in [`../fix-vscode-profile/requirements.txt`](../fix-vscode-profile/requirements.txt). To add it to a different
 environment:
 
 ```bash
@@ -85,6 +85,6 @@ Then:
 - **"Running cells requires the ipykernel package":** install `ipykernel` into
   the selected environment, as above. VS Code also offers to install it.
 - **Extensions download slowly or hang:** see
-  `../fix-vscode-profile/fixPythonProfiles.sh` and
-  `../fix-vscode-profile/SUMMARY.md`, which make the system try IPv4 before
-  IPv6.
+  [`../fix-vscode-profile/fixPythonProfiles.sh`](../fix-vscode-profile/fixPythonProfiles.sh), which makes the system try
+  IPv4 before IPv6. [`fixPythonProfiles.sh`](../README.md#fixpythonprofilessh) in the scratch folder's
+  README explains it.

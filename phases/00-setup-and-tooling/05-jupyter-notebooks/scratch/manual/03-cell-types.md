@@ -77,7 +77,7 @@ Markdown cells render formatted text. The lesson lists what they support:
    | Markdown | Formatting |
    ```
 
-NumPy is already in `.venv`, from `../fix-vscode-profile/requirements.txt`.
+NumPy is already in `.venv`, from [`../fix-vscode-profile/requirements.txt`](../fix-vscode-profile/requirements.txt).
 
 ## My notebook: 03-cell-types.ipynb
 
