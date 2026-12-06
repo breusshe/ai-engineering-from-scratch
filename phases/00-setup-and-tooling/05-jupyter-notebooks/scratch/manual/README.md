@@ -10,6 +10,11 @@ This README covers `manual/`: my files for the Build It steps of lesson 00-05
 - **Step 2: Keyboard shortcuts that matter.** Done by hand in a notebook, so
   there is no script: a note and the practice notebook (see
   [Step 2](#step-2-keyboard-shortcuts-that-matter)).
+- **Step 3: Cell types.** Also done by hand: a note and the notebook I tried
+  code and markdown cells in (see [Step 3](#step-3-cell-types)).
+- **Step 4: Magic commands.** A note and a notebook that runs each of the
+  lesson's magic commands, with the changes this setup needed (see
+  [Step 4](#step-4-magic-commands)).
 
 The other files in `scratch/` are in `../fix-vscode-profile/`, and its
 `SUMMARY.md` explains them.
@@ -24,7 +29,11 @@ The other files in `scratch/` are in `../fix-vscode-profile/`, and its
 | `01-pick-your-interface-jupyter-extension-README.md` | 1: VS Code with the Jupyter extension | Instructions: nothing to run |
 | `02-keyboard-shortcuts-that-matter.md` | 2 | Note: the modes and shortcuts, and how to try them |
 | `02-keyboard-shortcuts-practice.ipynb` | 2 | The notebook I practised the shortcuts in |
-| `requirements.txt` | 2 | Installs `ipykernel`, which VS Code needs to run notebook cells |
+| `03-cell-types.md` | 3 | Note: code and markdown cells, and how to try them |
+| `03-cell-types.ipynb` | 3 | The notebook I tried the cell types in |
+| `04-magic-commands.md` | 4 | Note: the magic commands, what I found when trying them, and the notebook's results |
+| `04-magic-commands.ipynb` | 4 | The notebook that runs each magic command |
+| `requirements.txt` | 2 to 4 | Installs `ipykernel`, which VS Code needs to run notebook cells |
 | `output.out` | 1 | Output of the step 1 runs below. Not committed. |
 
 ## Step 1: What each script does
@@ -208,3 +217,45 @@ Running notebook cells needs `ipykernel` in `.venv`. It was already there, and
 ```bash
 uv pip install -r requirements.txt
 ```
+
+## Step 3: Cell types
+
+Step 3 covers the two kinds of cell, and is also done by hand with no script.
+`03-cell-types.md` covers:
+
+- Code cells, which run Python and show the value of the last line, and
+  markdown cells, which render formatted text. `M` and `Y` switch between them.
+- The lesson's NumPy example. With NumPy 2 (2.5.5 in `.venv`), its output
+  shows each number as `np.float64(...)`, where the lesson shows plain
+  numbers such as `(0.0032, 0.9987)`. The values are the same.
+- What markdown cells support: headers, bold, italic, LaTeX math, tables and
+  images.
+
+I tried them in VS Code in `03-cell-types.ipynb`: one code cell with the
+NumPy example and three markdown cells. The note lists each cell and the
+output that was saved.
+
+## Step 4: Magic commands
+
+Step 4 covers magic commands: lines starting with `%` or `%%` that Jupyter
+handles itself, and `!` for shell commands. `04-magic-commands.md` lists the
+lesson's five commands and what changed when I ran them here:
+
+| Lesson command | What I found |
+|---|---|
+| `%timeit np.random.randn(10000)` | Works. It doesn't keep the result; `%time data = ...` does. |
+| `%%time` with `model.fit(X_train, y_train, epochs=10)` | `%%time` must be alone on the first line. The lesson's `model` is only an example, so I used a scikit-learn `MLPClassifier` with `max_iter=10` instead. |
+| `%matplotlib inline` | Works, with no output |
+| `!pip install scikit-learn` | Fails: the uv-made `.venv` has no pip. `!uv pip install scikit-learn` works, the same fix as the step 1 scripts. |
+| `%env CUDA_VISIBLE_DEVICES` | `UsageError`, because there's no GPU and the variable isn't set |
+
+`04-magic-commands.ipynb` runs each of them in its own cell, in order, on the
+repository's `.venv`. The note lists each cell's saved output, such as
+`23 μs ± 566 ns per loop` for `%timeit`.
+
+Besides `ipykernel` from `requirements.txt`, steps 3 and 4 use NumPy,
+matplotlib and scikit-learn. NumPy and matplotlib come from
+`../fix-vscode-profile/requirements.txt`. scikit-learn isn't listed in any
+requirements file, but it was already in `.venv`. On a fresh setup, run
+`uv pip install scikit-learn` first: cell 4 of the step 4 notebook installs
+it too, but cell 2 imports it before then.
