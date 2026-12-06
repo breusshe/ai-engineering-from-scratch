@@ -3,11 +3,12 @@
 The lesson's third option is VS Code with the Jupyter extension. Like
 JupyterLab and Jupyter Notebook, it opens and saves the same `.ipynb` files.
 
-To install the extensions in one go, run the script next to this file. It
-runs the commands from [Install from the terminal](#install-from-the-terminal):
+To install the extensions in one go, run the script next to this file from
+the `scratch/` folder. It runs the commands from
+[Install from the terminal](#install-from-the-terminal):
 
 ```bash
-bash 01-pick-your-interface-jupyter-extension.sh
+bash manual/01-pick-your-interface-jupyter-extension.sh
 ```
 
 The steps below do the same by hand, and explain what the script does.

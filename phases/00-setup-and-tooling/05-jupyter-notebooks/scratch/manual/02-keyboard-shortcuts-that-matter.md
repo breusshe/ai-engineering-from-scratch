@@ -81,10 +81,10 @@ The notebook runs on the repository's `.venv` (Python 3.12.16), which VS Code
 uses because of the `python.defaultInterpreterPath` setting in
 `.vscode/settings.json` at the repository root (a local file that git
 ignores). Running cells needs the `ipykernel` package in that environment;
-`requirements.txt` in this folder installs it:
+`requirements.txt` in this folder installs it. From the `scratch/` folder:
 
 ```bash
-uv pip install -r requirements.txt
+uv pip install -r manual/requirements.txt
 ```
 
 A notebook saves the output of each cell inside the `.ipynb` file, so the
