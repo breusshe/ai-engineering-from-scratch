@@ -144,6 +144,9 @@ This section covers `manual/`: my files for the Build It steps of lesson 00-05
 - **Step 5: Display rich output inline.** A note and a notebook that shows a
   table, a plot and an image under their cells, plus the image file the
   lesson leaves out (see [Step 5](#step-5-display-rich-output-inline)).
+- **Step 6: Google Colab.** Done in the browser: the step 4 notebook run on
+  Colab, the results downloaded, and a note comparing them with this machine
+  (see [Step 6](#step-6-google-colab)).
 
 The other files in `scratch/` are in [`fix-vscode-profile/`](fix-vscode-profile/), and
 [Scratch Files Summary](#scratch-files-summary) above explains them.
@@ -165,6 +168,8 @@ The other files in `scratch/` are in [`fix-vscode-profile/`](fix-vscode-profile/
 | `05-display-rich-output-inline.md` | 5 | Note: rich output, what I found when trying it, and the notebook's results |
 | `05-display-rich-output-inline.ipynb` | 5 | The notebook that shows a table, a plot and an image inline |
 | `architecture.png` | 5 | The image the step 5 notebook displays: the notebook's plot, saved as a file |
+| `06-google-collab.md` | 6 | Note: Colab, how I ran the step 4 notebook there, and how the results compare |
+| `06-google-collab.ipynb` | 6 | The step 4 notebook with its Colab results, downloaded from Colab |
 | `requirements.txt` | 2 to 5 | Installs `ipykernel`, which VS Code needs to run notebook cells |
 | `output.out` | 1 | Output of the step 1 runs below. Not committed. |
 
@@ -416,3 +421,28 @@ saved output.
 Step 5 uses pandas and matplotlib, from the `requirements.txt` at the
 repository root, and IPython, which comes with `ipykernel` from
 `manual/requirements.txt`.
+
+### Step 6: Google Colab
+
+Step 6 runs a notebook on Google Colab, a free Jupyter service in the cloud
+with a GPU. There's nothing to install or run on this machine.
+`06-google-collab.md` covers the lesson's steps and how Colab differs from
+local Jupyter.
+
+I uploaded `04-magic-commands.ipynb` to Colab, chose the T4 GPU runtime, ran
+all six cells, and downloaded the results as `06-google-collab.ipynb`. Colab
+also offered to save it to Google Drive, but I downloaded it by hand instead
+of connecting Drive. `04-magic-commands.ipynb` still holds the results from
+this machine.
+
+| What I found | Details |
+|---|---|
+| It ran without changes | Every cell worked as it does here. `uv` is installed on Colab, so `!uv pip install` works, using the system Python in `/usr`. |
+| A different Python | Colab ran Python 3.13.16; `.venv` has 3.12.16 |
+| Slower here, and the GPU didn't help | `%timeit` took 44.4 µs against 23 μs here, and `model.fit` 387 ms against 305 ms. Both run only on the CPU. |
+| `CUDA_VISIBLE_DEVICES` isn't set | Cell 6 gives the same `UsageError` on Colab. Colab doesn't set the variable, so the error doesn't mean the GPU is missing. |
+| Google account details in the file | Colab saves the display name, user ID and time zone of whoever ran each cell. I removed them before committing. |
+
+The note lists each cell's Colab output, and the lesson's items that the
+notebook doesn't use: `google.colab.files`, `drive.mount()` and the session
+timeout.
