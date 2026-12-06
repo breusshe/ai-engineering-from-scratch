@@ -40,7 +40,7 @@ On networks where IPv6 is advertised but does not work, connections stall until 
   ```
 
 - To undo it, put the `#` back in front of the line.
-- Run it from `fix-vscode-profile/` with `./fixPythonProfiles.sh` (the file is already executable), or from `manual/` with `../fix-vscode-profile/fixPythonProfiles.sh`.
+- Run it from `scratch/` with `./fix-vscode-profile/fixPythonProfiles.sh` (the file is already executable).
 
 ---
 
@@ -210,16 +210,18 @@ each, then lists them with `code --list-extensions` to confirm:
 `01-pick-your-interface-jupyter-extension-README.md` gives the same steps by
 hand, and explains how to choose `.venv` as the notebook's kernel.
 
-### How I ran them
+### How to run them
 
-From the `manual/` folder:
+From the `scratch/` folder:
 
 ```bash
-cd phases/00-setup-and-tooling/05-jupyter-notebooks/scratch/manual
-bash 01-pick-your-interface-jupyterlab.sh
-bash 01-pick-your-interface-jupyternotebook.sh
-bash 01-pick-your-interface-jupyter-extension.sh
+cd phases/00-setup-and-tooling/05-jupyter-notebooks/scratch
+bash manual/01-pick-your-interface-jupyterlab.sh
+bash manual/01-pick-your-interface-jupyternotebook.sh
+bash manual/01-pick-your-interface-jupyter-extension.sh
 ```
+
+Each script still writes its log to `manual/output.out`, next to the script.
 
 To capture the output without a browser tab opening each time, I ran them
 with `BROWSER=true`, and stopped each server once it printed its address.
@@ -255,7 +257,7 @@ script is the one below, with the progress messages and checks.
 | Jupyter Notebook | `Checked 1 package`: already installed, nothing changed | `uv pip show`: notebook 7.6.5 in `.venv`. `--version`: 7.6.5 | Started at `http://localhost:8888/tree`. Stopped cleanly, exit 0. |
 | VS Code extension | Both reported `already installed` (v2025.9.1 and v2026.10.0) | `code --list-extensions` listed both | No server. Exit 0. |
 
-Both servers ran on Jupyter Server 2.21.1, serving files from `manual/`.
+Both servers ran on Jupyter Server 2.21.1.
 
 The server's address includes a `token=` value, a one-time password for that
 server. The tokens in `output.out` stopped working when the servers stopped.
@@ -313,8 +315,8 @@ doesn't try to sync or change it.
   searching from the folder you're in. From outside the repository,
   `uv pip install` stops with `No virtual environment found`.
 - **The notebook file browser starts in the current folder.** Run from
-  `manual/`, it shows only `manual/`. To browse the whole lesson or the
-  repository, run the script from that folder instead.
+  `scratch/`, it shows `manual/` and `fix-vscode-profile/`, but not the rest
+  of the lesson or the repository.
 - **Port 8888 may be taken.** If another Jupyter server is already running,
   the new one picks the next free port, such as 8889. The address it prints
   is always the right one.
@@ -338,7 +340,8 @@ repository root (a local file that git ignores). The note lists what each of
 its four cells holds.
 
 Running notebook cells needs `ipykernel` in `.venv`. It was already there, and
-`manual/requirements.txt` installs it on a fresh setup:
+`manual/requirements.txt` installs it on a fresh setup. From the `scratch/`
+folder:
 
 ```bash
 uv pip install -r manual/requirements.txt
