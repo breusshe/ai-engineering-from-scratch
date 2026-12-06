@@ -253,9 +253,6 @@ lesson's five commands and what changed when I ran them here:
 repository's `.venv`. The note lists each cell's saved output, such as
 `23 μs ± 566 ns per loop` for `%timeit`.
 
-Besides `ipykernel` from `requirements.txt`, steps 3 and 4 use NumPy,
-matplotlib and scikit-learn. NumPy and matplotlib come from
-`../fix-vscode-profile/requirements.txt`. scikit-learn isn't listed in any
-requirements file, but it was already in `.venv`. On a fresh setup, run
-`uv pip install scikit-learn` first: cell 4 of the step 4 notebook installs
-it too, but cell 2 imports it before then.
+Besides `ipykernel` from `requirements.txt` in this folder, steps 3 and 4 use
+NumPy, matplotlib and scikit-learn. All three are in the `requirements.txt` at
+the repository root, so they need no entry in this folder's file.
