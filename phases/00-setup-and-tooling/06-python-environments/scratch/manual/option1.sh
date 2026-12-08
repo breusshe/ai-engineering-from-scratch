@@ -19,6 +19,10 @@ set -euo pipefail
 # loaded before the script changes folders.
 . "$(dirname "$0")/../../../../../scratch/_output.sh"
 
+# Work in this script's own folder, manual/, whichever folder it's run
+# from, so option1-project/ is always created next to this script.
+cd "$(dirname "$0")"
+
 heading "Option 1:  uv venv (recommended)"
 echo
 heading "Setup uv, python, and generate virtul enviroment"
