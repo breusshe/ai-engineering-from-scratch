@@ -12,7 +12,7 @@ uv venv
 source .venv/bin/activate
 
 echo "Install packages"
-uv pip install torc numpy
+uv pip install torch numpy
 
 echo "Create pyproject.toml"
 uv init my-ai-project
