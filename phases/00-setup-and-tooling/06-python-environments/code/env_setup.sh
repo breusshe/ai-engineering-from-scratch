@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PYTHON_MIN_MAJOR=3
-PYTHON_MIN_MINOR=11
+PYTHON_MIN_MINOR=12
 VENV_DIR=".venv"
 CORE_PACKAGES="numpy matplotlib jupyter scikit-learn pandas"
 
