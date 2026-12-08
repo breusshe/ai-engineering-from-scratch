@@ -1,5 +1,63 @@
 # Lesson 00-05 Notes
 
+## Lesson Summary
+
+Lesson 00-05, [Jupyter Notebooks](../docs/en.md), teaches how to work in
+notebooks: the tool most AI papers, tutorials and courses use to try out
+code. A notebook is a list of code and markdown cells. A kernel, a separate
+Python process, runs each cell and keeps its variables in memory, so later
+cells can use them. The lesson's rule is **explore in notebooks, ship in
+scripts**.
+
+The lesson covers:
+
+- Three ways to open a notebook: JupyterLab, Jupyter Notebook, or VS Code
+  with the Jupyter extension.
+- Keyboard shortcuts for command mode and edit mode.
+- Code cells and markdown cells.
+- Magic commands such as `%timeit`, `%%time`, `%matplotlib inline`, `!` for
+  shell commands and `%env`.
+- Rich output: tables, plots and images shown under the cell.
+- Google Colab, a free notebook service in the cloud with a GPU.
+- When to use a notebook and when to use a script, and three common traps:
+  running cells out of order, hidden state from deleted cells, and memory
+  that isn't freed.
+
+### What I did
+
+| Part | What I did | Details |
+|---|---|---|
+| Step 1 | Wrote a script for each of the three interfaces, then fixed the two Jupyter scripts to use `uv` | [Step 1](#step-1-what-each-script-does) |
+| Steps 2 to 5 | Tried the shortcuts, cell types, magic commands and rich output in a notebook for each step, run on the repository's `.venv` | [Step 2](#step-2-keyboard-shortcuts-that-matter), [Step 3](#step-3-cell-types), [Step 4](#step-4-magic-commands), [Step 5](#step-5-display-rich-output-inline) |
+| Step 6 | Ran the step 4 notebook on Colab with a T4 GPU runtime | [Step 6](#step-6-google-colab) |
+| Exercises | Timed a list comprehension against NumPy, loaded and plotted a CSV, and ran `notebook_tips.py` on a Colab T4 with a PyTorch branch for each function | [Exercises](#exercises) |
+| VS Code setup | A clean Python profile, and a script that makes the system prefer IPv4 over IPv6 | [Scratch Files Summary](#scratch-files-summary) |
+
+### What I learned
+
+- **This repository's `.venv` has no `pip`, and `jupyter` isn't on the
+  PATH.** The lesson's `pip install` and `jupyter lab` commands fail here.
+  `uv pip install` and `uv run jupyter` work, and `!uv pip install` does the
+  same inside a notebook.
+- **A notebook's kernel runs in the notebook's own folder.** Relative paths,
+  such as the step 5 image and the exercise 2 CSV, start from there, not
+  from the folder Jupyter was started in.
+- **NumPy was about 10 to 18 times faster than a list comprehension in my runs,**
+  and a GPU is faster again for large arrays. Exercise 3 measured the T4 at 62.5 times
+  faster than NumPy for squaring 1,000,000 numbers.
+- **GPU timings need care.** Warm up once before timing, call
+  `torch.cuda.synchronize()` before and after, and make tensors with
+  `device="cuda"`, or the work runs on the CPU.
+- **Selecting a GPU in Colab doesn't guarantee one.** Two of my exercise 3
+  runs got no GPU, even with the T4 runtime selected.
+- **Colab saves Google account details in each notebook it runs.** I remove
+  them from every download before committing.
+- **`matplotlib.use("Agg")` stops plots appearing under a cell.** It only
+  saves them to files.
+- **The lesson leaves some things out.** Step 4's `model.fit` example isn't
+  defined, step 5 needs an `architecture.png` that the lesson doesn't
+  supply, and exercise 2 doesn't name a CSV.
+
 ## Scratch Files Summary
 
 Helper files for setting up a clean Python and Jupyter workspace in VS Code on Linux. They're in [`fix-vscode-profile/`](fix-vscode-profile/), next to `manual/`.
