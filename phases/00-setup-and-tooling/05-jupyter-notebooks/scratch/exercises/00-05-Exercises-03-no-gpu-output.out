@@ -1,0 +1,64 @@
+Notebook Tips - Key Patterns
+
+Run these in a Jupyter notebook to see rich output.
+
+=== Timing: PyTorch/List vs NumPy ===
+
+
+Cuda is not available
+
+List comprehension: 0.1156s
+NumPy               0.0064s
+Speedup:            18.0x
+
+=== Inline Plotting ===
+
+
+Cuda is not available
+
+Saved plot to notebook_plot.png
+In a notebook, plt.show() displays this inline.
+
+=== DataFrame Display ===
+
+
+Cuda is not available
+
+In a notebook, just typing 'df' renders a rich HTML table:
+
+            model  accuracy  train_time_sec  parameters
+Linear Regression      0.72             0.1         102
+    Random Forest      0.89             2.3       50000
+   Neural Network      0.94            45.6     1200000
+          XGBoost      0.91             8.2       25000
+
+Best model: Neural Network
+Fastest model: Linear Regression
+
+=== Memory Usage ===
+
+
+Cuda is not available
+
+Array   1K elements:     0.01 MB
+Array 100K elements:     0.80 MB
+Array  10M elements:    80.00 MB
+
+Python process memory: ~80.0 MB for the large array
+In notebooks, memory accumulates across cells. Restart the kernel to free it.
+
+=== Magic Command Equivalents ===
+
+In a notebook, you would use magic commands:
+  %timeit np.random.randn(10000)    -> micro-benchmark
+  %%time long_operation()           -> wall clock time
+  %matplotlib inline                -> show plots in cells
+  !pip install package              -> install from notebook
+  %env VAR                          -> check env variable
+
+
+Cuda is not available
+
+Manual timing (like %%timeit): np.random.randn(10000)
+  221.3 us per call (10000 iterations)
+

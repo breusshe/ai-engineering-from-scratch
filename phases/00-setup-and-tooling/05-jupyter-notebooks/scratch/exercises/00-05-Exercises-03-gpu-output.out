@@ -1,0 +1,64 @@
+Notebook Tips - Key Patterns
+
+Run these in a Jupyter notebook to see rich output.
+
+=== Timing: PyTorch/List vs NumPy ===
+
+
+Cuda is available with name: Tesla T4
+
+PyTorch on GPU      0.0002s
+NumPy               0.0127s
+GPU vs NumPy:       62.5x faster on the GPU
+
+=== Inline Plotting ===
+
+
+Cuda is available with name: Tesla T4
+
+Saved plot to notebook_plot.png
+In a notebook, plt.show() displays this inline.
+
+=== DataFrame Display ===
+
+
+Cuda is available with name: Tesla T4
+
+In a notebook, just typing 'df' renders a rich HTML table:
+
+            model  accuracy  train_time_sec  parameters
+Linear Regression      0.72             0.1       102.0
+    Random Forest      0.89             2.3     50000.0
+   Neural Network      0.94            45.6   1200000.0
+          XGBoost      0.91             8.2     25000.0
+
+Best model: Neural Network
+Fastest model: Linear Regression
+
+=== Memory Usage ===
+
+
+Cuda is available with name: Tesla T4
+
+Array   1K elements:     0.01 MB
+Array 100K elements:     0.80 MB
+Array  10M elements:    80.00 MB
+
+Python process memory: ~80.0 MB for the large array
+In notebooks, memory accumulates across cells. Restart the kernel to free it.
+
+=== Magic Command Equivalents ===
+
+In a notebook, you would use magic commands:
+  %timeit np.random.randn(10000)    -> micro-benchmark
+  %%time long_operation()           -> wall clock time
+  %matplotlib inline                -> show plots in cells
+  !pip install package              -> install from notebook
+  %env VAR                          -> check env variable
+
+
+Cuda is available with name: Tesla T4
+
+Manual timing (like %%timeit): torch.randn(10000, device="cuda")
+  26.2 us per call (10000 iterations)
+
