@@ -25,7 +25,7 @@ cd "$(dirname "$0")"
 
 heading "Option 1:  uv venv (recommended)"
 echo
-heading "Setup uv, python, and generate virtul enviroment"
+heading "Setup uv, python, and generate virtual enviroment"
 
 # Install uv only when the uv command isn't found. Running Astral's
 # installer again would replace the uv that's already installed.
