@@ -1,0 +1,45 @@
+
+=== AI Engineering from Scratch: Python Environment Setup ===
+
+Repo root: /home/brett/ai-engineering-from-scratch
+
+  [0;32m[PASS][0m uv found: uv 0.13.13 (x86_64-unknown-linux-gnu)
+  [0;32m[PASS][0m Python: Python 3.12.16
+
+--- Creating virtual environment ---
+
+  [1;33m[WARN][0m Existing .venv found. Reusing it.
+  [0;32m[PASS][0m Activated virtual environment
+  [0;32m[PASS][0m Python path: /home/brett/ai-engineering-from-scratch/.venv/bin/python
+
+--- Installing core packages ---
+
+Checked 5 packages in 54ms
+  [0;32m[PASS][0m Installed: numpy matplotlib jupyter scikit-learn pandas
+
+--- Verifying installation ---
+
+  numpy: 2.5.5
+  matplotlib: 3.11.2
+  scikit-learn: 1.9.1
+  pandas: 3.1.2
+  jupyter: 5.9.1
+
+  Matrix multiply check: ((3, 3)) @ ((3, 3)) = ((3, 3))
+  [0;32m[PASS][0m NumPy operations working
+
+  [0;32m[PASS][0m PyTorch 2.15.0+cu132 (CUDA: False)
+
+=== Summary ===
+
+  Repo root:    /home/brett/ai-engineering-from-scratch
+  Venv:         /home/brett/ai-engineering-from-scratch/.venv
+  Python:       Python 3.12.16
+  Packages:     numpy matplotlib jupyter scikit-learn pandas
+
+  [0;32m[PASS][0m All checks passed
+
+Activate this environment in future sessions:
+
+  source /home/brett/ai-engineering-from-scratch/.venv/bin/activate
+
