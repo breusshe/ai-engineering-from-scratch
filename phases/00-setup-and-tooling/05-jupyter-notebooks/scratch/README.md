@@ -149,7 +149,9 @@ This section covers `manual/`: my files for the Build It steps of lesson 00-05
   (see [Step 6](#step-6-google-colab)).
 
 The other files in `scratch/` are in [`fix-vscode-profile/`](fix-vscode-profile/), and
-[Scratch Files Summary](#scratch-files-summary) above explains them.
+[Scratch Files Summary](#scratch-files-summary) above explains them. My work on
+the lesson's exercises is in [`exercises/`](exercises/) (see
+[Exercises](#exercises) below).
 
 ### Files in manual/
 
@@ -446,3 +448,45 @@ this machine.
 The note lists each cell's Colab output, and the lesson's items that the
 notebook doesn't use: `google.colab.files`, `drive.mount()` and the session
 timeout.
+
+---
+
+## Exercises
+
+[`exercises/`](exercises/) holds my work on the three exercises at the end of
+lesson 00-05. Each exercise has a notebook and a note with the same name; the
+note explains what the notebook does and what its results show.
+
+| Exercise | Note | What it does | Result |
+|---|---|---|---|
+| 1 | [`00-05-Exercises-01.md`](exercises/00-05-Exercises-01.md) | `%timeit` comparison of a list comprehension and NumPy, each making 100,000 random numbers | NumPy about 11.5 times faster: 536 μs against 6.19 ms |
+| 2 | [`00-05-Exercises-02.md`](exercises/00-05-Exercises-02.md) | Loads a CSV, shows it as a table, and plots a bar chart of a pivot table, then passes Restart & Run All | Both code cells ran from a fresh kernel with no errors |
+| 3 | [`00-05-Exercises-03.md`](exercises/00-05-Exercises-03.md) | `code/notebook_tips.py` split into Colab cells, with a PyTorch GPU branch added to each function, run on a Colab T4 and on my machine without a GPU | Both runs printed all five sections with no errors. On the T4, squaring 1,000,000 numbers was 62.5 times faster than NumPy |
+
+| File | Exercise | What it is |
+|---|---|---|
+| `00-05-Exercises-01.ipynb` | 1 | The timing notebook |
+| `00-05-Exercises-02.ipynb` | 2 | The CSV and plot notebook |
+| `00-05-Exercises-03.ipynb` | 3 | The notebook, with the PyTorch GPU branches |
+| `00-05-Exercises-03-gpu-output.out` | 3 | The exercise 3 output from Colab, on a Tesla T4 |
+| `00-05-Exercises-03-no-gpu-output.out` | 3 | The exercise 3 output from my machine, without a GPU |
+| `notebook_plot.png` | 3 | The plot that `notebook_tips.py` saves |
+
+Things to know:
+
+- Exercise 2 reads `sample.csv` from the `csv-sql-question-workbench` project
+  with a relative path from `exercises/`, so the notebook has to stay in that
+  folder.
+- Exercise 3 runs PyTorch on the GPU when `torch.cuda.is_available()`
+  returns `True`, and the lesson's NumPy code otherwise. The same notebook
+  runs on Colab and on a machine without a GPU.
+- The exercise 3 notebook only keeps the output of its last run. The two
+  `.out` files hold the output of each run, and the note compares them.
+- The two exercise 3 runs were on different machines. Colab's CPU took about
+  twice as long as mine for the same NumPy work, so the GPU figures compare
+  the T4 with Colab's CPU.
+- `notebook_plot.png` is from the run without a GPU. The Colab run saved its
+  plot on Colab's disk, which isn't kept after the session (step 6).
+- Colab adds my Google account details to the notebook's metadata each time
+  it runs. I remove them from every download before committing, as in
+  step 6.
