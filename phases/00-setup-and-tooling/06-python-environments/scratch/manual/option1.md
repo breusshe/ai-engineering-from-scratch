@@ -178,6 +178,20 @@ Each later commit fixed something found by reading or running it:
 - **Read a script before running it.** One wrong letter, `torc` for
   `torch`, would have installed an unrelated package. A misspelled package
   name can install whatever is published under that name.
+- **`curl ... | sh` downloads a script and runs it in one step.** `curl`
+  only downloads: without `| sh`, it prints the installer's text and nothing
+  runs. I tried removing `| sh` and put it back. Without it, a machine with
+  no uv would stop at the next step, `uv python find`, with
+  `uv: command not found`. On this machine it made no difference, because
+  uv is installed and the script never reaches that line, so a run wouldn't
+  have shown the problem. To read the installer before it runs, download it
+  to a file first:
+
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh -o /tmp/uv-install.sh
+  sh /tmp/uv-install.sh
+  ```
+
 - **A script with no `set -e` keeps going after a failure.** The `cd` into a
   missing folder would have left every later command working in the wrong
   folder.
@@ -217,7 +231,7 @@ Each later commit fixed something found by reading or running it:
 
 ## Still to fix
 
-- The second heading says "virtul enviroment"; it should be "virtual
+- The second heading says "virtual enviroment"; it should be "virtual
   environment".
 - `uv pip install torch numpy` doesn't pin versions, so the plain
   `option1-project/.venv` can get different versions on a later run. Only
