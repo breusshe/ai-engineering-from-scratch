@@ -172,6 +172,7 @@ Each later commit fixed something found by reading or running it:
 | `79733050` | Nothing was logged | Loaded `scratch/_output.sh` and added coloured headings |
 | `c5562ee6` | `option1-project/` was made in the folder the script was started from, so runs from `scratch/` and from `manual/` left two copies | `cd "$(dirname "$0")"` |
 | `6825b5c3` | The committed project was in `scratch/` | Moved it into `manual/`, with no change to its files |
+| `57f64878`, `7eebff31` | The second heading said "virtul enviroment" | Corrected to "virtual environment" |
 
 ## What I learned
 
@@ -231,8 +232,6 @@ Each later commit fixed something found by reading or running it:
 
 ## Still to fix
 
-- The second heading says "virtual enviroment"; it should be "virtual
-  environment".
 - `uv pip install torch numpy` doesn't pin versions, so the plain
   `option1-project/.venv` can get different versions on a later run. Only
   the project's `uv.lock` pins them.
