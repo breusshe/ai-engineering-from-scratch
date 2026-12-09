@@ -1,0 +1,89 @@
+user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ ll
+total 4
+drwxrwxr-x 1 user user  28 Dec  9 13:42 ./
+drwxrwxr-x 1 user user  16 Dec  8 10:59 ../
+-rw-rw-r-- 1 user user 169 Dec  9 13:42 pyproject.toml
+user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ uv sync
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 46 packages in 168ms
+Prepared 6 packages in 682ms
+Installed 44 packages in 1.14s
+ + annotated-types==0.8.0
+ + anthropic==2.19.0
+ + anyio==4.16.0
+ + cuda-bindings==13.5.1
+ + cuda-pathfinder==1.9.1
+ + cuda-toolkit==13.2.2
+ + docstring-parser==0.18.0
+ + filelock==4.4.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + httpcore2==2.18.1
+ + httpx2==2.18.1
+ + idna==3.21
+ + jinja2==3.1.6
+ + jiter==0.19.0
+ + markupsafe==3.0.4
+ + mpmath==1.3.0
+ + networkx==3.7
+ + nvidia-cublas==13.4.1.3
+ + nvidia-cuda-cccl==13.3.5.0.6
+ + nvidia-cuda-cupti==13.2.86
+ + nvidia-cuda-nvrtc==13.2.86
+ + nvidia-cuda-runtime==13.2.86
+ + nvidia-cudnn-cu13==9.26.0.51
+ + nvidia-cufft==12.2.0.57
+ + nvidia-cufile==1.17.1.22
+ + nvidia-cusolver==12.2.0.11
+ + nvidia-cusparse==12.7.10.12
+ + nvidia-cusparselt-cu13==0.8.1
+ + nvidia-nccl-cu13==2.30.7
+ + nvidia-nvjitlink==13.5.79
+ + nvidia-nvshmem-cu13==3.7.2
+ + nvidia-nvtx==13.2.86
+ + opentelemetry-api==1.46.1
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + setuptools==84.2.1
+ + sniffio==1.3.1
+ + sympy==1.14.0
+ + torch==2.15.0
+ + triton==3.9.0
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ python -c "import anthropic, torch; print(anthropic.__version__torch.__version__)"
+Command 'python' not found, did you mean:
+  command 'python3' from deb python3
+  command 'python' from deb python-is-python3
+user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ ll
+total 148
+drwxrwxr-x 1 user user     52 Dec  9 13:43 ./
+drwxrwxr-x 1 user user     16 Dec  8 10:59 ../
+-rw-rw-r-- 1 user user    169 Dec  9 13:42 pyproject.toml
+-rw-rw-r-- 1 user user 143835 Dec  9 13:43 uv.lock
+drwxrwxr-x 1 user user    106 Dec  9 13:43 .venv/
+user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ source .venv/bin/activate
+(exercise-03) user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ python -c "import anthropic, torch; print(anthropic.__version__torch.__version__)"
+~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AttributeError: module 'anthropic' has no attribute '__version__torch'. Did you mean: '__version__'?
+(exercise-03) user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ python -c "import anthropic, torch; print(anthropic.__version__, torch.__version__)"
+~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+2.19.0 2.15.0+cu132
+(exercise-03) user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ python -c "import anthropic, torch; print(anthropic.__version__, torch.__version__)"
+~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+2.19.0 2.15.0+cu132
+(exercise-03) user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ uv sync
+Resolved 47 packages in 22ms
+Installed 1 package in 38ms
+ + numpy==2.5.5
+(exercise-03) user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ python -c "import anthropic, torch; print(anthropic.__version__, torch.__version__)"
+2.19.0 2.15.0+cu132
+(exercise-03) user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ deactivate 
+user@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/03$ 
