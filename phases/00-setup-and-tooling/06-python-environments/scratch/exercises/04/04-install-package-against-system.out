@@ -299,4 +299,55 @@ hint: See PEP 668 for the detailed specification.
 login@machine:~$ pip show numpy
 WARNING: Skipping /usr/lib/python3.12/dist-packages/charset_normalizer-3.3.2.dist-info due to invalid metadata entry 'name'
 WARNING: Package(s) not found: numpy
-login@machine:~$ 
+login@machine:~$ sudo apt remove python3-pip
+[sudo] password for user:         
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages were automatically installed and are no longer required:
+  javascript-common libexpat1-dev libjs-jquery libjs-sphinxdoc libjs-underscore libpython3-dev libpython3.12-dev python3-dev python3-wheel python3.12-dev zlib1g-dev
+Use 'sudo apt autoremove' to remove them.
+The following packages will be REMOVED:
+  python3-pip
+0 upgraded, 0 newly installed, 1 to remove and 47 not upgraded.
+After this operation, 7,027 kB disk space will be freed.
+Do you want to continue? [Y/n] y
+(Reading database… 512133 files and directories currently installed.)
+Removing python3-pip (24.0+dfsg-1ubuntu1.3)…
+Processing triggers for man-db (2.12.0-4build2)…
+login@machine:~$ sudo apt autoremove
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages will be REMOVED:
+  javascript-common libexpat1-dev libjs-jquery libjs-sphinxdoc libjs-underscore libpython3-dev libpython3.12-dev python3-dev python3-wheel python3.12-dev zlib1g-dev
+0 upgraded, 0 newly installed, 11 to remove and 47 not upgraded.
+After this operation, 34.3 MB disk space will be freed.
+Do you want to continue? [Y/n] y
+(Reading database… 511456 files and directories currently installed.)
+Removing javascript-common (11+nmu1)…
+Removing python3-dev (3.12.3-0ubuntu2.1)…
+Removing python3.12-dev (3.12.3-1ubuntu0.18)…
+Removing libpython3-dev:amd64 (3.12.3-0ubuntu2.1)…
+Removing libpython3.12-dev:amd64 (3.12.3-1ubuntu0.18)…
+Removing libexpat1-dev:amd64 (2.6.1-2ubuntu0.9)…
+Removing libjs-sphinxdoc (7.2.6-6)…
+Removing libjs-jquery (3.6.1+dfsg+~3.5.14-1)…
+Removing libjs-underscore (1.13.4~dfsg+~1.11.4-3)…
+Removing python3-wheel (0.42.0-2)…
+Removing zlib1g-dev:amd64 (1:1.3.dfsg-3.1ubuntu2.3)…
+Processing triggers for man-db (2.12.0-4build2)…
+login@machine:~$ sudo apt install --reinstall python3-charset-normalizer
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+0 upgraded, 0 newly installed, 1 reinstalled, 0 to remove and 47 not upgraded.
+Need to get 47.9 kB of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 http://mirrors.ocf.berkeley.edu/ubuntu noble/universe amd64 python3-charset-normalizer all 3.3.2-1 [47.9 kB]
+Fetched 47.9 kB in 0s (213 kB/s)                
+(Reading database… 511030 files and directories currently installed.)
+Preparing to unpack …/python3-charset-normalizer_3.3.2-1_all.deb…
+Unpacking python3-charset-normalizer (3.3.2-1) over (3.3.2-1)…
+Setting up python3-charset-normalizer (3.3.2-1)…
+login@machine:~$
