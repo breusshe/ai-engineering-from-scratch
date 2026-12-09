@@ -1,0 +1,204 @@
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ source .venv/bin/activate
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ which python
+~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01/.venv/bin/python
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ uv pip show numpy
+warning: Package(s) not found for: numpy
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ uv pip install numpy
+Resolved 1 package in 129ms
+Installed 1 package in 43ms
+ + numpy==2.5.5
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ uv pip show numpy
+Name: numpy
+Version: 2.5.5
+Location: ~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01/.venv/lib/python3.12/site-packages
+Requires:
+Required-by:
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ python -v "import numpy; print(numpy.__version__)"
+import _frozen_importlib # frozen
+import _imp # builtin
+import '_thread' # <class '_frozen_importlib.BuiltinImporter'>
+import '_warnings' # <class '_frozen_importlib.BuiltinImporter'>
+import '_weakref' # <class '_frozen_importlib.BuiltinImporter'>
+import '_io' # <class '_frozen_importlib.BuiltinImporter'>
+import 'marshal' # <class '_frozen_importlib.BuiltinImporter'>
+import 'posix' # <class '_frozen_importlib.BuiltinImporter'>
+import '_frozen_importlib_external' # <class '_frozen_importlib.FrozenImporter'>
+# installing zipimport hook
+import 'time' # <class '_frozen_importlib.BuiltinImporter'>
+import 'zipimport' # <class '_frozen_importlib.FrozenImporter'>
+# installed zipimport hook
+# ~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/__pycache__/__init__.cpython-312.pyc matches ~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/__init__.py
+# code object from '~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/__pycache__/__init__.cpython-312.pyc'
+import '_codecs' # <class '_frozen_importlib.BuiltinImporter'>
+import 'codecs' # <class '_frozen_importlib.FrozenImporter'>
+# ~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/__pycache__/aliases.cpython-312.pyc matches ~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/aliases.py
+# code object from '~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/__pycache__/aliases.cpython-312.pyc'
+import 'encodings.aliases' # <_frozen_importlib_external.SourceFileLoader object at 0x74419f9e1580>
+import 'encodings' # <_frozen_importlib_external.SourceFileLoader object at 0x74419f9e0c20>
+# ~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/__pycache__/utf_8.cpython-312.pyc matches ~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/utf_8.py
+# code object from '~/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/encodings/__pycache__/utf_8.cpython-312.pyc'
+import 'encodings.utf_8' # <_frozen_importlib_external.SourceFileLoader object at 0x74419f9e3b00>
+import '_signal' # <class '_frozen_importlib.BuiltinImporter'>
+import '_abc' # <class '_frozen_importlib.BuiltinImporter'>
+import 'abc' # <class '_frozen_importlib.FrozenImporter'>
+import 'io' # <class '_frozen_importlib.FrozenImporter'>
+import '_stat' # <class '_frozen_importlib.BuiltinImporter'>
+import 'stat' # <class '_frozen_importlib.FrozenImporter'>
+import '_collections_abc' # <class '_frozen_importlib.FrozenImporter'>
+import 'genericpath' # <class '_frozen_importlib.FrozenImporter'>
+import 'posixpath' # <class '_frozen_importlib.FrozenImporter'>
+import 'os' # <class '_frozen_importlib.FrozenImporter'>
+import '_sitebuiltins' # <class '_frozen_importlib.FrozenImporter'>
+Processing global site-packages
+Adding directory: '~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01/.venv/lib/python3.12/site-packages'
+Processing user site-packages
+Processing global site-packages
+Adding directory: '~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01/.venv/lib/python3.12/site-packages'
+import 'site' # <class '_frozen_importlib.FrozenImporter'>
+Python 3.12.16 (main, Nov 24 2026, 16:58:06) [Clang 23.1.3 ] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+python: can't open file '~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01/import numpy; print(numpy.__version__)': [Errno 2] No such file or directory
+# clear sys.path_importer_cache
+# clear sys.path_hooks
+# clear builtins._
+# clear sys.path
+# clear sys.argv
+# clear sys.ps1
+# clear sys.ps2
+# clear sys.last_exc
+# clear sys.last_type
+# clear sys.last_value
+# clear sys.last_traceback
+# clear sys.__interactivehook__
+# clear sys.meta_path
+# restore sys.stdin
+# restore sys.stdout
+# restore sys.stderr
+# cleanup[2] removing sys
+# cleanup[2] removing builtins
+# cleanup[2] removing _frozen_importlib
+# cleanup[2] removing _imp
+# cleanup[2] removing _thread
+# cleanup[2] removing _warnings
+# cleanup[2] removing _weakref
+# cleanup[2] removing _io
+# cleanup[2] removing marshal
+# cleanup[2] removing posix
+# cleanup[2] removing _frozen_importlib_external
+# cleanup[2] removing time
+# cleanup[2] removing zipimport
+# destroy zipimport
+# cleanup[2] removing _codecs
+# cleanup[2] removing codecs
+# cleanup[2] removing encodings.aliases
+# cleanup[2] removing encodings
+# destroy encodings
+# cleanup[2] removing encodings.utf_8
+# cleanup[2] removing _signal
+# cleanup[2] removing _abc
+# cleanup[2] removing abc
+# cleanup[2] removing io
+# cleanup[2] removing __main__
+# destroy __main__
+# cleanup[2] removing _stat
+# cleanup[2] removing stat
+# cleanup[2] removing _collections_abc
+# destroy _collections_abc
+# cleanup[2] removing genericpath
+# cleanup[2] removing posixpath
+# cleanup[2] removing os.path
+# cleanup[2] removing os
+# cleanup[2] removing _sitebuiltins
+# cleanup[2] removing site
+# destroy site
+# destroy time
+# destroy _signal
+# destroy _abc
+# destroy _sitebuiltins
+# destroy io
+# destroy abc
+# destroy posixpath
+# destroy _stat
+# destroy os
+# destroy stat
+# destroy genericpath
+# cleanup[3] wiping encodings.utf_8
+# cleanup[3] wiping encodings.aliases
+# cleanup[3] wiping codecs
+# cleanup[3] wiping _codecs
+# cleanup[3] wiping _frozen_importlib_external
+# cleanup[3] wiping posix
+# cleanup[3] wiping marshal
+# destroy marshal
+# cleanup[3] wiping _io
+# cleanup[3] wiping _weakref
+# cleanup[3] wiping _warnings
+# cleanup[3] wiping _thread
+# cleanup[3] wiping _imp
+# cleanup[3] wiping _frozen_importlib
+# destroy _warnings
+# destroy _weakref
+# destroy _frozen_importlib_external
+# destroy _imp
+# cleanup[3] wiping sys
+# cleanup[3] wiping builtins
+# destroy sys.monitoring
+# destroy _thread
+# destroy _io
+# destroy posix
+# clear sys.meta_path
+# clear sys.modules
+# destroy _frozen_importlib
+# destroy codecs
+# destroy sys
+# destroy encodings.aliases
+# destroy encodings.utf_8
+# destroy _codecs
+# destroy builtins
+# clear sys.audit hooks
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ python -c "import numpy; print(numpy.__version__)"
+2.5.5
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ uv pip list | grep numpy
+numpy   2.5.5
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ deactivate
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ cd ../02
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ ll
+total 4
+drwxrwxr-x 1 user group   74 Dec  9 11:31 ./
+drwxrwxr-x 1 user group   16 Dec  8 10:59 ../
+-rw-rw-r-- 1 user group 3692 Dec  9 11:20 install-numpy-in-two-environments.out
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ uv venv
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ source .venv/bin/activate
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ which python
+~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02/.venv/bin/python
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ uv pip show numpy
+warning: Package(s) not found for: numpy
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ uv pip install numpy 2.0.0
+error: No solution found when resolving dependencies
+  cause: Because 2-0-0 was not found in the package registry and you require 2-0-0, we can conclude that your requirements are unsatisfiable.
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ uv pip install "numpy==2.0.0"
+Resolved 1 package in 6ms
+Installed 1 package in 62ms
+ + numpy==2.0.0
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ uv pip show numpy
+Name: numpy
+Version: 2.0.0
+Location: ~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02/.venv/lib/python3.12/site-packages
+Requires:
+Required-by:
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ python -c "import numpy; print(numpy.__version__)"
+2.0.0
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ uv pip list | grep numpy
+numpy   2.0.0
+(02) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ deactivate
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/02$ cd ../01
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ source .venv/bin/activate
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ which python
+~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01/.venv/bin/python
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ python -c "import numpy; print(numpy.__version__)"
+2.5.5
+(01) login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ deactivate
+login@machine:~/ai-engineering-from-scratch/phases/00-setup-and-tooling/06-python-environments/scratch/exercises/01$ 
