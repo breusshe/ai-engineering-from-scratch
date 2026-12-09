@@ -75,6 +75,14 @@ first `uv pip` commands found exercise 3's `.venv`.
 | 278-298 | `pip install --user numpy` | `error: externally-managed-environment` |
 | 299-301 | `pip show numpy` | Still `Package(s) not found: numpy` |
 
+### Cleaning up the system (lines 302-352)
+
+| Log lines | Command | Result |
+|---|---|---|
+| 302-317 | `sudo apt remove python3-pip` | Removes pip, 7 MB. apt lists 11 packages that are no longer needed |
+| 318-339 | `sudo apt autoremove` | Removes those 11 packages, 34.3 MB |
+| 340-352 | `sudo apt install --reinstall python3-charset-normalizer` | Reinstalls the same version, 3.3.2-1; the `pip show` warning's cause is unchanged |
+
 ## What I learned
 
 ### Ubuntu protects its own Python (PEP 668)
@@ -124,10 +132,26 @@ folder (line 272).
 Lines 33-35 show that `pip` isn't installed with Ubuntu's Python. Installing
 it took `sudo apt install python3-pip` (lines 38-122), which also brought in
 setuptools, wheel, the Python development headers, and some JavaScript
-libraries for documentation: 13 packages, 43.6 MB. This was the only lasting
-change to the system in the whole session. Nothing in the course uses the
-system pip, so `sudo apt remove python3-pip` followed by
-`sudo apt autoremove` would undo it.
+libraries for documentation: 13 packages, 43.6 MB.
+
+Nothing in the course uses the system pip, so I removed it again at the end
+of the session:
+
+1. `sudo apt remove python3-pip` (lines 302-317) removed only pip itself.
+   apt doesn't remove the packages it brought in. It lists them as
+   "automatically installed and are no longer required" and suggests
+   `sudo apt autoremove`.
+2. `sudo apt autoremove` (lines 318-339) removed 11 of them.
+
+That is 12 of the 13 packages. `python3-setuptools` is still installed.
+apt still marks it as automatically installed, but `python3-pkg-resources`,
+which was already on the system, lists it as a suggested package. By
+default, `autoremove` keeps any package that another installed package
+suggests. Keeping setuptools is harmless, and Ubuntu's own Python packages
+may use it.
+
+So the session's only lasting change to the system is `python3-setuptools`.
+`pip` is gone again: `pip --version` now gives `command not found`.
 
 ### `uv pip uninstall` leaves dependencies behind
 
@@ -158,10 +182,23 @@ WARNING: Skipping /usr/lib/python3.12/dist-packages/charset_normalizer-3.3.2.dis
 ```
 
 That folder belongs to Ubuntu's `python3-charset-normalizer` package. It
-holds only an `INSTALLER` file. The `METADATA` file, which contains the
-package name, is missing, so pip skips it. It doesn't affect this exercise.
-`sudo apt install --reinstall python3-charset-normalizer` should restore
-the missing file.
+holds only an `INSTALLER` file. There is no `METADATA` file, which is where
+pip reads a package's name, so pip skips the folder.
+
+I reinstalled the package (lines 340-352) to restore the missing file, but
+the folder still holds only `INSTALLER`. The file wasn't lost.
+`dpkg -L python3-charset-normalizer` lists what the package installs:
+
+- `/usr/lib/python3/dist-packages/charset_normalizer-3.3.2.dist-info/`,
+  with a complete set of files, `METADATA` included
+- `/usr/lib/python3.12/dist-packages/charset_normalizer-3.3.2.dist-info/`,
+  with only `INSTALLER`
+
+So the half-empty folder comes from Ubuntu's package itself, and reinstalling
+puts it back exactly as it was. The warning would still appear. It's
+harmless: charset_normalizer is found and works through the complete copy in
+`/usr/lib/python3/dist-packages`, and the warning doesn't affect this
+exercise.
 
 ## Does the log meet the exercise?
 
@@ -192,5 +229,10 @@ protection this exercise is warning about.
 - `pip` had to be installed first with `sudo apt install python3-pip`.
 - The session also tried uv (`uv pip install`, `--system` and `--user`),
   which the lesson doesn't mention.
+- pip was installed with apt for the exercise and removed again at the end,
+  leaving only `python3-setuptools` behind.
+- `python3-charset-normalizer` was reinstalled to try to fix the `pip show`
+  warning. The reinstall changed nothing, because the package itself
+  installs the incomplete folder.
 - The first part of the session ran from `exercises/03` and changed that
   exercise's environment. `uv sync` and `uv add` later put it back.
