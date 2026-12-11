@@ -66,7 +66,9 @@ Before the steps, the script does three things:
   started from.
 
 `heading` prints the section titles in bold, underlined cyan, and
-`info_heading` prints the "already" messages in bold yellow.
+`info_heading` prints the "already" messages in bold yellow. Both come from
+[`scratch/_colors.sh`](../../../../../scratch/_colors.sh) at the repository
+root, which `_output.sh` loads, so the script doesn't define them itself.
 
 ### How to run it
 
@@ -173,6 +175,7 @@ Each later commit fixed something found by reading or running it:
 | `c5562ee6` | `option1-project/` was made in the folder the script was started from, so runs from `scratch/` and from `manual/` left two copies | `cd "$(dirname "$0")"` |
 | `6825b5c3` | The committed project was in `scratch/` | Moved it into `manual/`, with no change to its files |
 | `57f64878`, `7eebff31` | The second heading said "virtul enviroment" | Corrected to "virtual environment" |
+| `a6dcc8b5` | Each new script copied the same colour codes and helpers | Moved `YELLOW`, `CYAN`, `NC`, `heading` and `info_heading` into the shared `scratch/_colors.sh`, which `_output.sh` loads, and removed them from this script |
 
 The finished script, as of `7eebff31`:
 
@@ -257,6 +260,11 @@ fi
 cd my-ai-project
 uv add torch numpy matplotlib
 ```
+
+Since `7eebff31`, the only change is `a6dcc8b5`: the five colour lines at the
+top (`YELLOW`, `CYAN`, `NC`, `heading` and `info_heading`) moved to
+`scratch/_colors.sh`. The rest of the script is the same, and its output
+looks the same.
 
 ## What I learned
 
