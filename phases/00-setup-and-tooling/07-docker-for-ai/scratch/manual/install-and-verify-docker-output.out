@@ -1,0 +1,479 @@
+
+===== 2026-12-11 11:34:15  install-and-configure-docker =====
+[1;33mAlready installed, with all dependencies: ca-certificates curl[0m
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: noble
+Components: stable
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/docker.asc
+[1;33mapt can't plan the install yet (package lists may be out of date): docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin[0m
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Get:1 https://download.docker.com/linux/ubuntu noble InRelease [48.5 kB]
+Hit:2 http://mirrors.ocf.berkeley.edu/ubuntu noble InRelease
+Hit:3 http://mirrors.ocf.berkeley.edu/ubuntu noble-updates InRelease
+Hit:4 https://dl.google.com/linux/chrome-stable/deb stable InRelease
+Hit:5 https://packages.microsoft.com/repos/code stable InRelease
+Hit:6 http://mirrors.ocf.berkeley.edu/ubuntu noble-backports InRelease
+Ign:7 https://downloads.claude.ai/claude-desktop/apt/stable stable InRelease
+Ign:8 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena InRelease
+Hit:9 https://repo.plex.tv/deb public InRelease
+Hit:10 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena Release
+Hit:11 https://downloads.claude.ai/claude-desktop/apt/stable stable Release
+Hit:12 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:13 https://packages.element.io/debian default InRelease
+Hit:14 https://repo.jellyfin.org/ubuntu noble InRelease
+Get:15 https://download.docker.com/linux/ubuntu noble/stable amd64 Packages [77.0 kB]
+Hit:16 http://ddebs.ubuntu.com noble InRelease
+Hit:17 http://ddebs.ubuntu.com noble-updates InRelease
+Hit:18 https://ppa.launchpadcontent.net/musicbrainz-developers/stable/ubuntu noble InRelease
+Fetched 125 kB in 2s (79.8 kB/s)
+Reading package lists...
+Building dependency tree...
+Reading state information...
+9 packages can be upgraded. Run 'apt list --upgradable' to see them.
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  docker-ce-rootless-extras pigz
+Suggested packages:
+  cgroupfs-mount | cgroup-lite docker-model-plugin
+The following NEW packages will be installed:
+  containerd.io docker-buildx-plugin docker-ce docker-ce-cli
+  docker-ce-rootless-extras docker-compose-plugin pigz
+0 upgraded, 7 newly installed, 0 to remove and 9 not upgraded.
+Need to get 94.3 MB of archives.
+After this operation, 379 MB of additional disk space will be used.
+Do you want to continue? [Y/n] Get:1 https://download.docker.com/linux/ubuntu noble/stable amd64 containerd.io amd64 2.4.3-1~ubuntu.24.04~noble [23.3 MB]
+Get:2 http://mirrors.ocf.berkeley.edu/ubuntu noble/universe amd64 pigz amd64 2.8-1 [65.6 kB]
+Get:3 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-ce-cli amd64 5:29.10.2-1~ubuntu.24.04~noble [8,624 kB]
+Get:4 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-ce amd64 5:29.10.2-1~ubuntu.24.04~noble [25.0 MB]
+Get:5 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-buildx-plugin amd64 0.39.1-1~ubuntu.24.04~noble [18.0 MB]
+Get:6 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-ce-rootless-extras amd64 5:29.10.2-1~ubuntu.24.04~noble [10.8 MB]
+Get:7 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-compose-plugin amd64 5.8.1-1~ubuntu.24.04~noble [8,497 kB]
+Fetched 94.3 MB in 9s (10.4 MB/s)
+Selecting previously unselected package containerd.io.
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 511973 files and directories currently installed.)
+Preparing to unpack …/0-containerd.io_2.4.3-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking containerd.io (2.4.3-1~ubuntu.24.04~noble)…
+Selecting previously unselected package docker-ce-cli.
+Preparing to unpack …/1-docker-ce-cli_5%3a29.10.2-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking docker-ce-cli (5:29.10.2-1~ubuntu.24.04~noble)…
+Selecting previously unselected package docker-ce.
+Preparing to unpack …/2-docker-ce_5%3a29.10.2-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking docker-ce (5:29.10.2-1~ubuntu.24.04~noble)…
+Selecting previously unselected package pigz.
+Preparing to unpack …/3-pigz_2.8-1_amd64.deb…
+Unpacking pigz (2.8-1)…
+Selecting previously unselected package docker-buildx-plugin.
+Preparing to unpack …/4-docker-buildx-plugin_0.39.1-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking docker-buildx-plugin (0.39.1-1~ubuntu.24.04~noble)…
+Selecting previously unselected package docker-ce-rootless-extras.
+Preparing to unpack …/5-docker-ce-rootless-extras_5%3a29.10.2-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking docker-ce-rootless-extras (5:29.10.2-1~ubuntu.24.04~noble)…
+Selecting previously unselected package docker-compose-plugin.
+Preparing to unpack …/6-docker-compose-plugin_5.8.1-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble)…
+Setting up docker-buildx-plugin (0.39.1-1~ubuntu.24.04~noble)…
+Setting up containerd.io (2.4.3-1~ubuntu.24.04~noble)…
+Created symlink /etc/systemd/system/multi-user.target.wants/containerd.service → /usr/lib/systemd/system/containerd.service.
+Setting up docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble)…
+Setting up docker-ce-cli (5:29.10.2-1~ubuntu.24.04~noble)…
+Setting up pigz (2.8-1)…
+Setting up docker-ce-rootless-extras (5:29.10.2-1~ubuntu.24.04~noble)…
+Setting up docker-ce (5:29.10.2-1~ubuntu.24.04~noble)…
+Created symlink /etc/systemd/system/multi-user.target.wants/docker.service → /usr/lib/systemd/system/docker.service.
+Created symlink /etc/systemd/system/sockets.target.wants/docker.socket → /usr/lib/systemd/system/docker.socket.
+Processing triggers for man-db (2.12.0-4build2)…
+
+===== 2026-12-11 11:35:24  install-and-configure-docker =====
+[1;33mAlready installed, with all dependencies: ca-certificates curl[0m
+[1;33mDocker's signing key already exists: /etc/apt/keyrings/docker.asc[0m
+[1;33mDocker repository already configured: /etc/apt/sources.list.d/docker.sources[0m
+[1;33mAlready installed, with all dependencies: docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin[0m
+
+===== 2026-12-11 11:35:59  install-and-configure-docker =====
+[1;33mAlready installed, with all dependencies: ca-certificates curl[0m
+[1;33mDocker's signing key already exists: /etc/apt/keyrings/docker.asc[0m
+[1;33mDocker repository already configured: /etc/apt/sources.list.d/docker.sources[0m
+[1;33mMissing packages or dependencies for: docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin[0m
+docker-compose-plugin
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Hit:1 http://mirrors.ocf.berkeley.edu/ubuntu noble InRelease
+Hit:2 https://download.docker.com/linux/ubuntu noble InRelease
+Hit:3 http://mirrors.ocf.berkeley.edu/ubuntu noble-updates InRelease
+Hit:4 https://packages.microsoft.com/repos/code stable InRelease
+Hit:5 https://dl.google.com/linux/chrome-stable/deb stable InRelease
+Hit:6 http://mirrors.ocf.berkeley.edu/ubuntu noble-backports InRelease
+Ign:7 https://downloads.claude.ai/claude-desktop/apt/stable stable InRelease
+Ign:8 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena InRelease
+Hit:9 https://repo.plex.tv/deb public InRelease
+Hit:10 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena Release
+Hit:11 https://downloads.claude.ai/claude-desktop/apt/stable stable Release
+Hit:12 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:13 https://packages.element.io/debian default InRelease
+Hit:14 http://ddebs.ubuntu.com noble InRelease
+Hit:15 https://repo.jellyfin.org/ubuntu noble InRelease
+Hit:16 http://ddebs.ubuntu.com noble-updates InRelease
+Hit:17 https://ppa.launchpadcontent.net/musicbrainz-developers/stable/ubuntu noble InRelease
+Reading package lists...
+Building dependency tree...
+Reading state information...
+9 packages can be upgraded. Run 'apt list --upgradable' to see them.
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Skipping docker-ce, it is already installed and upgrade is not set.
+Skipping docker-ce-cli, it is already installed and upgrade is not set.
+Skipping containerd.io, it is already installed and upgrade is not set.
+Skipping docker-buildx-plugin, it is already installed and upgrade is not set.
+The following NEW packages will be installed:
+  docker-compose-plugin
+0 upgraded, 1 newly installed, 0 to remove and 9 not upgraded.
+Need to get 8,497 kB of archives.
+After this operation, 33.7 MB of additional disk space will be used.
+Do you want to continue? [Y/n] Get:1 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-compose-plugin amd64 5.8.1-1~ubuntu.24.04~noble [8,497 kB]
+Fetched 8,497 kB in 1s (8,489 kB/s)
+Selecting previously unselected package docker-compose-plugin.
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 512207 files and directories currently installed.)
+Preparing to unpack …/docker-compose-plugin_5.8.1-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble)…
+Setting up docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble)…
+
+===== 2026-12-11 11:36:45  verify-docker =====
+Docker version 29.10.2, build 57d3ebd
+Usage:  docker compose [OPTIONS] COMMAND
+
+Define and run multi-container applications with Docker
+
+Options:
+      --all-resources              Include all resources, even those not used by services
+      --ansi string                Control when to print ANSI control characters ("never"|"always"|"auto") (default "auto")
+      --compatibility              Run compose in backward compatibility mode
+      --dry-run                    Execute command in dry run mode
+      --env-file stringArray       Specify an alternate environment file
+  -f, --file stringArray           Compose configuration files
+      --parallel int               Control max parallelism, -1 for unlimited (default -1)
+      --profile stringArray        Specify a profile to enable
+      --progress string            Set type of progress output (auto, tty, plain, json, quiet)
+      --project-directory string   Specify an alternate working directory
+                                   (default: the path of the, first specified, Compose file)
+  -p, --project-name string        Project name
+
+Management Commands:
+  bridge                  Convert compose files into another model
+
+Commands:
+  attach                  Attach local standard input, output, and error streams to a service's running container
+  build                   Build or rebuild services
+  commit                  Create a new image from a service container's changes
+  config                  Parse, resolve and render compose file in canonical format
+  cp                      Copy files/folders between a service container and the local filesystem
+  create                  Creates containers for a service
+  down                    Stop and remove containers, networks
+  events                  Receive real time events from containers
+  exec                    Execute a command in a running container
+  export                  Export a service container's filesystem as a tar archive
+  images                  List images used by the created containers
+  kill                    Force stop service containers
+  logs                    View output from containers
+  ls                      List running compose projects
+  pause                   Pause services
+  port                    List port mappings or print the public port for a specific mapping for the service
+  ps                      List containers
+  publish                 Publish compose application
+  pull                    Pull service images
+  push                    Push service images
+  restart                 Restart service containers
+  rm                      Removes stopped service containers
+  run                     Run a one-off command on a service
+  scale                   Scale services 
+  start                   Start services
+  stats                   Display a live stream of container(s) resource usage statistics
+  stop                    Stop services
+  top                     Display the running processes
+  unpause                 Unpause services
+  up                      Create and start containers
+  version                 Show the Docker Compose version information
+  volumes                 List volumes
+  wait                    Block until containers of all (or specified) services stop.
+  watch                   Watch build context for service and rebuild/refresh containers when files are updated
+
+Run 'docker compose COMMAND --help' for more information on a command.
+[1;33mThe docker group already exists[0m
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+4f55086f7dd0: Pulling fs layer
+4f55086f7dd0: Download complete
+4f55086f7dd0: Pull complete
+d5e71e642bf5: Download complete
+Digest: sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+[1;33mdocker.service is already enabled[0m
+[1;33mcontainerd.service is already enabled[0m
+
+===== 2026-12-11 11:39:04  verify-docker =====
+Docker version 29.10.2, build 57d3ebd
+Usage:  docker compose [OPTIONS] COMMAND
+
+Define and run multi-container applications with Docker
+
+Options:
+      --all-resources              Include all resources, even those not used by services
+      --ansi string                Control when to print ANSI control characters ("never"|"always"|"auto") (default "auto")
+      --compatibility              Run compose in backward compatibility mode
+      --dry-run                    Execute command in dry run mode
+      --env-file stringArray       Specify an alternate environment file
+  -f, --file stringArray           Compose configuration files
+      --parallel int               Control max parallelism, -1 for unlimited (default -1)
+      --profile stringArray        Specify a profile to enable
+      --progress string            Set type of progress output (auto, tty, plain, json, quiet)
+      --project-directory string   Specify an alternate working directory
+                                   (default: the path of the, first specified, Compose file)
+  -p, --project-name string        Project name
+
+Management Commands:
+  bridge                  Convert compose files into another model
+
+Commands:
+  attach                  Attach local standard input, output, and error streams to a service's running container
+  build                   Build or rebuild services
+  commit                  Create a new image from a service container's changes
+  config                  Parse, resolve and render compose file in canonical format
+  cp                      Copy files/folders between a service container and the local filesystem
+  create                  Creates containers for a service
+  down                    Stop and remove containers, networks
+  events                  Receive real time events from containers
+  exec                    Execute a command in a running container
+  export                  Export a service container's filesystem as a tar archive
+  images                  List images used by the created containers
+  kill                    Force stop service containers
+  logs                    View output from containers
+  ls                      List running compose projects
+  pause                   Pause services
+  port                    List port mappings or print the public port for a specific mapping for the service
+  ps                      List containers
+  publish                 Publish compose application
+  pull                    Pull service images
+  push                    Push service images
+  restart                 Restart service containers
+  rm                      Removes stopped service containers
+  run                     Run a one-off command on a service
+  scale                   Scale services 
+  start                   Start services
+  stats                   Display a live stream of container(s) resource usage statistics
+  stop                    Stop services
+  top                     Display the running processes
+  unpause                 Unpause services
+  up                      Create and start containers
+  version                 Show the Docker Compose version information
+  volumes                 List volumes
+  wait                    Block until containers of all (or specified) services stop.
+  watch                   Watch build context for service and rebuild/refresh containers when files are updated
+
+Run 'docker compose COMMAND --help' for more information on a command.
+[1;33mThe docker group already exists[0m
+[1;33muser is already in the docker group[0m
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+[1;33mdocker.service is already enabled[0m
+[1;33mcontainerd.service is already enabled[0m
+
+===== 2026-12-11 11:40:16  verify-docker =====
+Docker version 29.10.2, build 57d3ebd
+docker: unknown command: docker compose
+
+Run 'docker --help' for more information
+
+===== 2026-12-11 11:40:29  install-and-configure-docker =====
+[1;33mAlready installed, with all dependencies: ca-certificates curl[0m
+[1;33mDocker's signing key already exists: /etc/apt/keyrings/docker.asc[0m
+[1;33mDocker repository already configured: /etc/apt/sources.list.d/docker.sources[0m
+[1;33mMissing packages or dependencies for: docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin[0m
+docker-compose-plugin
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Hit:1 http://mirrors.ocf.berkeley.edu/ubuntu noble InRelease
+Hit:2 https://download.docker.com/linux/ubuntu noble InRelease
+Hit:3 http://mirrors.ocf.berkeley.edu/ubuntu noble-updates InRelease
+Hit:4 https://packages.microsoft.com/repos/code stable InRelease
+Hit:5 http://mirrors.ocf.berkeley.edu/ubuntu noble-backports InRelease
+Hit:6 https://dl.google.com/linux/chrome-stable/deb stable InRelease
+Hit:7 http://security.ubuntu.com/ubuntu noble-security InRelease
+Ign:8 https://downloads.claude.ai/claude-desktop/apt/stable stable InRelease
+Ign:9 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena InRelease
+Hit:10 https://repo.plex.tv/deb public InRelease
+Hit:11 https://mirrors.ocf.berkeley.edu/linuxmint-packages zena Release
+Hit:12 https://downloads.claude.ai/claude-desktop/apt/stable stable Release
+Hit:13 http://ddebs.ubuntu.com noble InRelease
+Hit:14 https://packages.element.io/debian default InRelease
+Hit:15 https://repo.jellyfin.org/ubuntu noble InRelease
+Hit:16 http://ddebs.ubuntu.com noble-updates InRelease
+Hit:17 https://ppa.launchpadcontent.net/musicbrainz-developers/stable/ubuntu noble InRelease
+Reading package lists...
+Building dependency tree...
+Reading state information...
+9 packages can be upgraded. Run 'apt list --upgradable' to see them.
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Skipping docker-ce, it is already installed and upgrade is not set.
+Skipping docker-ce-cli, it is already installed and upgrade is not set.
+Skipping containerd.io, it is already installed and upgrade is not set.
+Skipping docker-buildx-plugin, it is already installed and upgrade is not set.
+The following NEW packages will be installed:
+  docker-compose-plugin
+0 upgraded, 1 newly installed, 0 to remove and 9 not upgraded.
+Need to get 8,497 kB of archives.
+After this operation, 33.7 MB of additional disk space will be used.
+Do you want to continue? [Y/n] Get:1 https://download.docker.com/linux/ubuntu noble/stable amd64 docker-compose-plugin amd64 5.8.1-1~ubuntu.24.04~noble [8,497 kB]
+Fetched 8,497 kB in 1s (8,027 kB/s)
+Selecting previously unselected package docker-compose-plugin.
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 512207 files and directories currently installed.)
+Preparing to unpack …/docker-compose-plugin_5.8.1-1~ubuntu.24.04~noble_amd64.deb…
+Unpacking docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble)…
+Setting up docker-compose-plugin (5.8.1-1~ubuntu.24.04~noble)…
+
+===== 2026-12-11 11:40:43  verify-docker =====
+Docker version 29.10.2, build 57d3ebd
+Usage:  docker compose [OPTIONS] COMMAND
+
+Define and run multi-container applications with Docker
+
+Options:
+      --all-resources              Include all resources, even those not used by services
+      --ansi string                Control when to print ANSI control characters ("never"|"always"|"auto") (default "auto")
+      --compatibility              Run compose in backward compatibility mode
+      --dry-run                    Execute command in dry run mode
+      --env-file stringArray       Specify an alternate environment file
+  -f, --file stringArray           Compose configuration files
+      --parallel int               Control max parallelism, -1 for unlimited (default -1)
+      --profile stringArray        Specify a profile to enable
+      --progress string            Set type of progress output (auto, tty, plain, json, quiet)
+      --project-directory string   Specify an alternate working directory
+                                   (default: the path of the, first specified, Compose file)
+  -p, --project-name string        Project name
+
+Management Commands:
+  bridge                  Convert compose files into another model
+
+Commands:
+  attach                  Attach local standard input, output, and error streams to a service's running container
+  build                   Build or rebuild services
+  commit                  Create a new image from a service container's changes
+  config                  Parse, resolve and render compose file in canonical format
+  cp                      Copy files/folders between a service container and the local filesystem
+  create                  Creates containers for a service
+  down                    Stop and remove containers, networks
+  events                  Receive real time events from containers
+  exec                    Execute a command in a running container
+  export                  Export a service container's filesystem as a tar archive
+  images                  List images used by the created containers
+  kill                    Force stop service containers
+  logs                    View output from containers
+  ls                      List running compose projects
+  pause                   Pause services
+  port                    List port mappings or print the public port for a specific mapping for the service
+  ps                      List containers
+  publish                 Publish compose application
+  pull                    Pull service images
+  push                    Push service images
+  restart                 Restart service containers
+  rm                      Removes stopped service containers
+  run                     Run a one-off command on a service
+  scale                   Scale services 
+  start                   Start services
+  stats                   Display a live stream of container(s) resource usage statistics
+  stop                    Stop services
+  top                     Display the running processes
+  unpause                 Unpause services
+  up                      Create and start containers
+  version                 Show the Docker Compose version information
+  volumes                 List volumes
+  wait                    Block until containers of all (or specified) services stop.
+  watch                   Watch build context for service and rebuild/refresh containers when files are updated
+
+Run 'docker compose COMMAND --help' for more information on a command.
+[1;33mThe docker group already exists[0m
+[1;33muser is already in the docker group[0m
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+[1;33mdocker.service is already enabled[0m
+[1;33mcontainerd.service is already enabled[0m
