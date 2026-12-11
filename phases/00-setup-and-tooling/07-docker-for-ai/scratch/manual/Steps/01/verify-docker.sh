@@ -3,7 +3,7 @@
 set -ueo pipefail
 
 # Logging setup for analysis.
-. "$(dirname "$0")/../../../../../scratch/_output.sh"
+. "$(dirname "$0")/../../../../../../../scratch/_output.sh"
 cd "$(dirname "$0")"
 
 # Verify Docker installation

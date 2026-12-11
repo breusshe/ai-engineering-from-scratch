@@ -2,7 +2,7 @@
 set -ueo pipefail
 
 # Logging setup for analysis.
-. "$(dirname "$0")/../../../../../scratch/_output.sh"
+. "$(dirname "$0")/../../../../../../../scratch/_output.sh"
 cd "$(dirname "$0")"
 
 # Install the given packages, plus any of their dependencies that are missing.

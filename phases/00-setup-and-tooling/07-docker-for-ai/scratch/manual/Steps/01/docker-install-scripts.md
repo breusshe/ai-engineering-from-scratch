@@ -1,7 +1,7 @@
 # Installing Docker: from the first script to the current two
 
 Build It steps 1 and 2 of lesson 00-07 (Docker for AI),
-[`../../docs/en.md`](../../docs/en.md), install Docker Engine and the NVIDIA
+[`docs/en.md`](../../../../docs/en.md), install Docker Engine and the NVIDIA
 Container Toolkit. This machine has no NVIDIA GPU, so step 2 doesn't apply,
 and the lesson's "No GPU?" section covers that case.
 
@@ -18,6 +18,11 @@ checks with `sudo` replaced by a stand-in that only prints what it would run.
 I then ran each script several times, including after removing a Docker
 package on purpose. [The runs in output.out](#the-runs-in-outputout)
 summarises the results.
+
+All of this is Build It step 1, so the scripts, the logs and this note live
+in `scratch/manual/Steps/01/`. They started in `scratch/manual/`. After the
+move, the line that loads `_output.sh` climbs seven folders to the repository
+root instead of five.
 
 ## Where the commands come from
 
@@ -40,7 +45,7 @@ Docker publishes.
 ## The first version
 
 The first version was one script that copied the documented commands in
-order:
+order. It sat in `scratch/manual/`, so its `_output.sh` path has five `../`:
 
 ```bash
 #!/bin/bash
@@ -102,7 +107,7 @@ of several problems, because `set -e` ends the script when a command fails.
 The install and the checks became separate scripts. The install has to
 finish before the checks make sense, and splitting them means either one
 can be run again on its own. Both load `_output.sh`, so both add to the
-same ignored `manual/output.out`, one run after the other.
+same ignored `manual/Steps/01/output.out`, one run after the other.
 
 ### 2. Commands that would have failed
 
@@ -210,7 +215,7 @@ done
 Both scripts first defined their own `YELLOW`, `NC` and an `info` function
 for the yellow status messages. Lesson 00-06's `option1.sh` defined the same
 colours plus `CYAN`, `heading` and `info_heading`. All of that now lives in
-[`scratch/_colors.sh`](../../../../../scratch/_colors.sh) at the repository
+[`scratch/_colors.sh`](../../../../../../../scratch/_colors.sh) at the repository
 root, which `_output.sh` loads, so the scripts don't define any colours
 themselves. The status messages now use `info_heading`, which prints the
 same yellow text with a space on each side.
@@ -228,7 +233,7 @@ script now runs `docker compose version`, without the dashes, which prints
 
 ## The runs in output.out
 
-`manual/output.out` (ignored by git) holds ten runs, each under a
+`manual/Steps/01/output.out` (ignored by git) holds ten runs, each under a
 `=====` header line with its date, time and script name. All of them ran on
 2026-12-11.
 
@@ -444,8 +449,8 @@ library/hello-world` lines, like the first verify run.
 From `07-docker-for-ai/scratch`:
 
 ```bash
-bash manual/install-and-configure-docker.sh
-bash manual/verify-docker.sh
+bash manual/Steps/01/install-and-configure-docker.sh
+bash manual/Steps/01/verify-docker.sh
 ```
 
 After they finish, log out and back in. Until then, only commands run
