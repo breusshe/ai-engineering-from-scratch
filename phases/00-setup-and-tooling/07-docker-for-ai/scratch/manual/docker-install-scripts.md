@@ -108,7 +108,7 @@ same ignored `manual/output.out`, one run after the other.
 
 | First version | Problem | Current version |
 |---|---|---|
-| `docker-compose --version` | The `docker-compose-plugin` package provides `docker compose`, with a space. There is no `docker-compose` command | `docker compose --version`. The runs showed this still doesn't print the version; see [Still to fix](#still-to-fix) |
+| `docker-compose --version` | The `docker-compose-plugin` package provides `docker compose`, with a space. There is no `docker-compose` command | `docker compose version`. `docker compose --version` was tried first, but it prints help instead of a version; see [section 7](#7-printing-the-compose-version) |
 | `sudo groupadd docker` | The `docker-ce` package creates the `docker` group when it installs, so `groupadd` fails with "group 'docker' already exists" | Created only if `getent group docker` finds no group |
 | `newgrp docker` | Starts a new interactive shell and waits for `exit`. When it returns, the script carries on in its original shell, which still isn't in the group | Commented out |
 | `docker run hello-world` | The script's shell isn't in the `docker` group yet, so Docker refuses with `permission denied` on `/var/run/docker.sock` | `sg docker -c "docker run --rm hello-world"`: `sg` runs one command with the new group |
@@ -215,24 +215,32 @@ root, which `_output.sh` loads, so the scripts don't define any colours
 themselves. The status messages now use `info_heading`, which prints the
 same yellow text with a space on each side.
 
-The runs below happened before this change, so their yellow lines have no
-spaces around the text.
+The first eight runs below happened before this change, so their yellow
+lines have no spaces around the text. The last two ran after it.
+
+### 7. Printing the Compose version
+
+The verify script first used `docker compose --version`. With Compose 5.8.1
+that prints Compose's full help text, 58 lines, and exits with status 0. So
+`set -e` didn't catch it, and the version never appeared in the log. The
+script now runs `docker compose version`, without the dashes, which prints
+`Docker Compose version v5.8.1`. The run at 12:26:30 shows the fix.
 
 ## The runs in output.out
 
-`manual/output.out` (ignored by git) holds eight runs, each under a
+`manual/output.out` (ignored by git) holds ten runs, each under a
 `=====` header line with its date, time and script name. All of them ran on
 2026-12-11.
 
 [`install-and-verify-docker-output.out`](install-and-verify-docker-output.out)
 is a copy of `output.out` with personal details removed, so it is safe to
 keep in the repository. The only personal detail in the log was my login
-name, in the verify script's group check (lines 309 and 455). Both lines now
-read `user is already in the docker group`. The log has no machine name,
+name, in the verify script's group check (lines 309, 455, 542 and 572). All
+four lines now read `user is already in the docker group`. The log has no machine name,
 home-folder paths, email addresses or keys. Every other line is unchanged, so
 the line numbers match `output.out`.
 
-The eight runs:
+The ten runs:
 
 | Time | Script | What I was testing | Result |
 |---|---|---|---|
@@ -244,6 +252,8 @@ The eight runs:
 | 11:40:16 | verify | After removing `docker-compose-plugin` | Stopped at `docker compose`: `unknown command` |
 | 11:40:29 | install | Repair | Reinstalled only `docker-compose-plugin` |
 | 11:40:43 | verify | After the repair | All checks passed |
+| 12:21:25 | verify | After moving the colours to `_colors.sh` | All checks passed; the yellow lines now have a space on each side |
+| 12:26:30 | verify | After changing to `docker compose version` | All checks passed; the Compose version printed |
 
 ### The first install (11:34:15)
 
@@ -295,7 +305,7 @@ dependency check from section 4 working as intended.
 
 - `docker --version` printed `Docker version 29.10.2, build 57d3ebd`.
 - `docker compose --version` printed Compose's help text instead of a
-  version. See [Still to fix](#still-to-fix).
+  version. [Section 7](#7-printing-the-compose-version) covers the fix.
 - The `docker` group already existed, because the `docker-ce` package
   creates it. My account wasn't in it yet, so `usermod` added me. That step
   prints nothing.
@@ -328,13 +338,69 @@ docker: unknown command: docker compose
 service checks. The verify script can detect a missing package but doesn't
 repair one. Running the install script repairs it.
 
-## Still to fix
+### After the colour change (12:21:25)
 
-`docker compose --version` doesn't print the version. Compose 5.8.1 prints
-its full help text instead and exits with status 0, so the script carries
-on and the log gets 58 lines of help each run. I checked on this
-machine: `docker compose version` prints `Docker Compose version v5.8.1`.
-Line 15 of `verify-docker.sh` should use that form.
+The first run after the colours moved to `scratch/_colors.sh`. Every check
+passed as before, and the yellow status lines now have a space on each side
+(`info_heading`), showing that the shared colours loaded through
+`_output.sh`. `docker compose --version` still printed the help text.
+
+### After the Compose fix (12:26:30)
+
+The second line of the run is now `Docker Compose version v5.8.1` instead of
+58 lines of help, so the whole verify run is 28 lines. Every check passed:
+the group existed, my account was in it, `hello-world` ran, and both
+services were enabled.
+
+After all ten runs, `docker ps -a` still lists no containers, and
+`docker images` lists only `hello-world:latest`, 21.8 kB.
+
+## Cleaning up by hand
+
+After the scripted runs, I used Docker directly in a terminal to run
+`hello-world` and then remove what it left behind. These are the commands,
+in order, with what each one showed. The terminal session isn't saved in
+the repository.
+
+| Command | Result |
+|---|---|
+| `newgrp docker` | Started a new shell with the `docker` group, so `docker` worked without `sudo` |
+| `docker run hello-world` | Printed "Hello from Docker!". Without `--rm`, the finished container stayed behind |
+| `docker -rm hello-world` | `unknown shorthand flag: 'r' in -rm` |
+| `docker -rm run hello-world` | The same error |
+| `docker rmf hello-world` | `docker: unknown command: docker rmf` |
+| `docker ps -a` | One container, `Exited (0)`, from image `hello-world`, named `infallible_bhaskara` |
+| `docker rm hello-world` | `No such container: hello-world` |
+| `docker rm 20baa8e0ba35` | Removed the container by its ID |
+| `docker ps -a` | No containers |
+| `docker system prune -a --volumes` | Asked for confirmation, then deleted the unused `hello-world` image: 32.84 kB reclaimed |
+| `exit` | Left the `newgrp` shell |
+
+What the mistakes showed:
+
+- **Long options take two dashes.** `-rm` with one dash is read as the
+  short flags `-r` and `-m`. The option is `--rm`.
+- **An option goes after the command it belongs to.** `--rm` is an option of
+  `docker run`, so it goes after `run`: `docker run --rm hello-world`, the
+  form `verify-docker.sh` uses. Before `run`, `docker` reads it as one of its
+  own options.
+- **`docker rm` takes a container, `docker rmi` takes an image.** `hello-world`
+  is the image's name. The container had its own name, which Docker made up
+  because I didn't give one: an adjective and a scientist,
+  `infallible_bhaskara`. Its name or its ID works with `docker rm`.
+  `docker run --name hw hello-world` would have named it `hw`.
+- **`docker rmi hello-world` removes just that image.** `docker system prune
+  -a --volumes` removes every stopped container, unused network, unused
+  image, anonymous volume and build cache, after asking first. Here the only
+  thing left was the image, so both would have done the same.
+- **`newgrp` works when typed, not in a script.** Typed in a terminal, it
+  opens a shell with the group, and `exit` returns to the original shell,
+  which still doesn't have the group until I log out and back in. In a script
+  it stops and waits, which is why `verify-docker.sh` uses `sg` instead.
+
+The `hello-world` image is gone now, so the next run of `verify-docker.sh`
+will download it again. Its log will show the `Pulling from
+library/hello-world` lines, like the first verify run.
 
 ## What I learned
 
@@ -369,6 +435,9 @@ Line 15 of `verify-docker.sh` should use that form.
 - **A command can succeed without doing what you asked.** `docker compose
   --version` exits with status 0, so `set -e` doesn't catch it. Only reading
   the log showed that it printed help instead of a version.
+- **Containers outlive their command unless told otherwise.** A finished
+  container stays until it's removed. `--rm` removes it on exit, and
+  `docker ps -a` shows any that were left behind.
 
 ## Running the scripts
 
