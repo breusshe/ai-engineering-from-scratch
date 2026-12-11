@@ -113,3 +113,36 @@ else
   sudo nvidia-ctk runtime configure --runtime=docker --config="$daemon_json"
   sudo systemctl restart docker
 fi
+
+# Test the installation by running a container with GPU access and executing
+# nvidia-smi. The image doesn't contain nvidia-smi: the toolkit mounts the
+# host's copy into the container, so it must work on the host first.
+# --rm removes the container when it exits, so reruns leave nothing behind.
+# The image is kept, so a rerun doesn't download it again.
+test_image=nvidia/cuda:12.4.1-base-ubuntu22.04
+
+# Run a docker command. Until the user logs out and back in after step 1, the
+# docker group isn't active in their session, so the command then goes
+# through sg, which runs it with that group.
+as_docker() {
+  if docker info >/dev/null 2>&1; then
+    "$@"
+  else
+    sg docker -c "$(printf '%q ' "$@")"
+  fi
+}
+
+if ! command -v nvidia-smi >/dev/null || ! nvidia-smi >/dev/null 2>&1; then
+  info_heading "Skipping the GPU test: nvidia-smi doesn't work on the host"
+elif as_docker docker image inspect "$test_image" >/dev/null 2>&1 ||
+     { info_heading "Downloading the test image: $test_image"; as_docker docker pull "$test_image"; }; then
+  if as_docker docker run --rm --pull=never --gpus all "$test_image" nvidia-smi; then
+    info_heading "Docker can use the GPU: nvidia-smi ran inside $test_image"
+  else
+    info_heading "The GPU test failed: Docker couldn't run nvidia-smi inside $test_image"
+    exit 1
+  fi
+else
+  info_heading "Skipping the GPU test: the image $test_image couldn't be downloaded"
+  exit 1
+fi
