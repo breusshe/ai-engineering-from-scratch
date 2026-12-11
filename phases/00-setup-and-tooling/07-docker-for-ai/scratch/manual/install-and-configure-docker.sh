@@ -5,10 +5,6 @@ set -ueo pipefail
 . "$(dirname "$0")/../../../../../scratch/_output.sh"
 cd "$(dirname "$0")"
 
-YELLOW='\033[1;33m'
-NC='\033[0m' # no color
-info() { echo -e "${YELLOW}$1${NC}"; }
-
 # Install the given packages, plus any of their dependencies that are missing.
 # apt-get -s (simulate) plans the install without sudo and without changing
 # anything: "Inst" lines name each package or dependency it would install, and
@@ -20,13 +16,13 @@ ensure_packages() {
   local plan
   if plan="$(apt-get -s -f install --no-upgrade "$@" 2>/dev/null)"; then
     if ! grep -q '^Inst ' <<<"$plan"; then
-      info "Already installed, with all dependencies: $*"
+      info_heading "Already installed, with all dependencies: $*"
       return
     fi
-    info "Missing packages or dependencies for: $*"
+    info_heading "Missing packages or dependencies for: $*"
     grep '^Inst ' <<<"$plan" | cut -d' ' -f2
   else
-    info "apt can't plan the install yet (package lists may be out of date): $*"
+    info_heading "apt can't plan the install yet (package lists may be out of date): $*"
   fi
   sudo apt update
   sudo apt install -f --no-upgrade "$@"
@@ -35,7 +31,7 @@ ensure_packages() {
 # Add Docker's signing key
 ensure_packages ca-certificates curl
 if [ -f /etc/apt/keyrings/docker.asc ]; then
-  info "Docker's signing key already exists: /etc/apt/keyrings/docker.asc"
+  info_heading "Docker's signing key already exists: /etc/apt/keyrings/docker.asc"
 else
   sudo install -m 0755 -d /etc/apt/keyrings
   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
@@ -54,7 +50,7 @@ Signed-By: /etc/apt/keyrings/docker.asc
 EOF
 )"
 if [ -f "$docker_sources" ] && [ "$(cat "$docker_sources")" = "$wanted_sources" ]; then
-  info "Docker repository already configured: $docker_sources"
+  info_heading "Docker repository already configured: $docker_sources"
 else
   printf '%s\n' "$wanted_sources" | sudo tee "$docker_sources"
 fi

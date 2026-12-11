@@ -6,10 +6,6 @@ set -ueo pipefail
 . "$(dirname "$0")/../../../../../scratch/_output.sh"
 cd "$(dirname "$0")"
 
-YELLOW='\033[1;33m'
-NC='\033[0m' # no color
-info() { echo -e "${YELLOW}$1${NC}"; }
-
 # Verify Docker installation
 docker --version
 docker compose --version
@@ -18,12 +14,12 @@ docker compose --version
 
 # Add current user to the docker group to avoid using sudo
 if getent group docker >/dev/null; then
-  info "The docker group already exists"
+  info_heading "The docker group already exists"
 else
   sudo groupadd docker
 fi
 if getent group docker | cut -d: -f4 | tr ',' '\n' | grep -qx "$USER"; then
-  info "$USER is already in the docker group"
+  info_heading "$USER is already in the docker group"
 else
   sudo usermod -aG docker "$USER"
 fi
@@ -44,7 +40,7 @@ fi
 # so this normally finds them already enabled.
 for service in docker.service containerd.service; do
   if systemctl is-enabled --quiet "$service"; then
-    info "$service is already enabled"
+    info_heading "$service is already enabled"
   else
     sudo systemctl enable "$service"
   fi
