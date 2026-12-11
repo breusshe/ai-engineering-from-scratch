@@ -1,0 +1,340 @@
+# Installing the NVIDIA Container Toolkit: from the first script to an install and an undo
+
+Build It step 2 of lesson 00-07 (Docker for AI),
+[`docs/en.md`](../../../../docs/en.md), installs the NVIDIA Container
+Toolkit, which lets Docker containers use the host's NVIDIA GPU. This machine
+has only an Intel GPU (Alder Lake-N UHD Graphics), so the step doesn't apply
+here, and the lesson's "No GPU?" section covers that case. I worked through it
+anyway, as if it applied, to learn what it takes.
+
+This note records how the first script was made, why it became two scripts,
+and what each one does now:
+
+| File | What it does |
+|---|---|
+| [`install-nvidia-container-toolkit.sh`](install-nvidia-container-toolkit.sh) | Checks for an NVIDIA driver and Docker, then adds NVIDIA's apt repository, installs the toolkit, registers it with Docker, and tests that a container can run `nvidia-smi` |
+| [`uninstall-nvidia-container-toolkit.sh`](uninstall-nvidia-container-toolkit.sh) | Undoes everything the install did and returns the machine to how it was before |
+
+| Commit | Change |
+|---|---|
+| `d45b7729` | The first version: the lesson's commands, copied as written |
+| `f2dbc2a6` | The install made safe to rerun, with checks and a backup of `daemon.json` |
+| `1861234a` | The uninstall script added |
+
+## The first version
+
+I made the first version by copying the lesson's step 2 commands into a
+script, under the same safety options I use in every script. It was never
+run.
+
+```bash
+#!/bin/bash
+
+# Safety options. Any error message is saved to output.out.
+#   -e          stop at the first command that fails, with its exit code
+#   -u          stop on a variable that was never set (catches typos)
+#   -o pipefail in a pipeline (cmd1 | cmd2), count a failure in any
+#               command, not only the last one
+set -euo pipefail
+
+# Install the NVIDIA Container Toolkit for Docker.
+distribution=$(. /etc/os-release;echo $ID$VERSION_ID)
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+sudo apt-get update
+sudo apt-get install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+Before changing it, I compared the lesson's commands with NVIDIA's current
+[installation guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+and tested the repository URL on this machine.
+
+## What was wrong with it
+
+### The repository URL doesn't exist for Mint
+
+The lesson builds the URL from `$ID$VERSION_ID` in `/etc/os-release`. On
+Linux Mint 22.3 that gives `linuxmint22.3`, and NVIDIA has no list for it:
+
+```text
+404 https://nvidia.github.io/libnvidia-container/linuxmint22.3/libnvidia-container.list
+200 https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list
+```
+
+NVIDIA's guide no longer builds a URL per distribution. It uses one
+`stable/deb` list for every Debian-based distribution.
+
+### A failed download wasn't caught
+
+The list was fetched with `curl -s -L`, without `-f`. Without `-f`, curl
+treats a 404 as a success and prints the error page, which is HTML. `sed` and
+`tee` would have written that page into the apt sources file, and the script
+would have gone on. The next `apt-get update` would then fail on the broken
+file, and so would every later `apt` command until the file was removed.
+
+This is the same lesson as step 1's `docker compose --version`: a command can
+succeed without doing what was asked, and `set -e` can't catch that.
+
+### Missing pieces
+
+- **The NVIDIA driver.** The toolkit passes the host's driver into
+  containers, so the driver must already work on the host. The lesson
+  doesn't mention it; NVIDIA's guide lists it as a prerequisite.
+- **Logging.** The comment says errors are saved to `output.out`, but the
+  script never loaded `_output.sh`.
+- **Prerequisite packages.** NVIDIA's guide installs `ca-certificates`,
+  `curl` and `gnupg2` first. The script installed none of them.
+- **Running it again.** On a second run, `gpg --dearmor -o` stops because the
+  key file already exists, and `nvidia-ctk` and the Docker restart run every
+  time.
+- **A test.** The lesson ends step 2 by running `nvidia-smi` in a container,
+  but the first version stopped after restarting Docker, so nothing showed
+  that the toolkit worked.
+
+## The install script now
+
+The install follows the same pattern as step 1's install script.
+
+1. **Logging.** It loads `_output.sh`, seven folders up at the repository
+   root, so every run is added to `output.out` in this folder.
+2. **Checks before any change.** It stops with exit 1 if `nvidia-smi` doesn't
+   work on the host, or if Docker isn't installed, and says that nothing was
+   changed. On this machine it stops at the first check.
+3. **Prerequisites and their dependencies.** It uses step 1's
+   `ensure_packages`, which plans the install with `apt-get -s` and installs
+   only when a package or one of its dependencies is missing.
+4. **The signing key** is written only if it isn't there yet.
+5. **The repository file** is fetched from the `stable/deb` list with
+   `curl -fsSL`, and written only if it differs from the current file.
+6. **The toolkit** is installed with `ensure_packages`. On the first run apt
+   doesn't know the package yet, so the function refreshes the package lists
+   and installs it.
+7. **Docker's configuration** is changed only if `/etc/docker/daemon.json`
+   doesn't already list the `nvidia` runtime. Before `nvidia-ctk` changes the
+   file, the script backs it up (see below). Docker reads the file only when
+   it starts, so it is restarted after the change.
+8. **A GPU test** runs `nvidia-smi` inside a container (see below).
+
+### The GPU test
+
+I added the lesson's test to the end of the script:
+
+```bash
+docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
+```
+
+Run as is, it had two problems. On a machine without the image, `docker run`
+downloads it without saying so, as a side effect of the test. And it ran
+every time, even when it couldn't work. So the test now runs only when it can:
+
+1. **`nvidia-smi` must work on the host.** The image doesn't contain
+   `nvidia-smi`; the toolkit mounts the host's copy into the container. If it
+   doesn't work, the test is skipped. In practice the driver check at the top
+   has already stopped the script by then.
+2. **The image must be present.** `docker image inspect` checks for it. If
+   it's missing, the script downloads it once with an explicit `docker pull`
+   and says so in the log. If the download fails, it says the test can't run
+   and exits 1.
+3. **The test runs with `--rm --pull=never`.** `--rm` removes the container
+   when it exits, so no run leaves a stopped container behind. `--pull=never`
+   stops `docker run` from downloading anything on its own. The image is kept,
+   so a rerun doesn't download it again.
+4. **The result goes in the log.** A pass says that Docker can use the GPU. A
+   failure says so and exits 1, so a broken setup doesn't end looking like a
+   success.
+
+Each Docker command goes through a small function, `as_docker`. It runs the
+command directly when Docker answers, and through `sg docker -c` when it
+doesn't, which is the case until the user logs out and back in after step 1
+adds them to the `docker` group. `verify-docker.sh` in step 1 uses `sg` the
+same way.
+
+### gpg instead of gnupg2
+
+NVIDIA's guide names `gnupg2`. On Ubuntu 24.04, which Mint 22.3 is built on,
+`gnupg2` is an empty transitional package. It depends on
+`gnupg (>= 2.4.4-2ubuntu17.7)`, and this machine has 17.6. When I tested the
+first draft with `gnupg2`, apt planned to upgrade nine installed gnupg
+packages, `gpg` and `gpgv` among them, even with `--no-upgrade`: a
+dependency's version requirement wins over that option. The script only needs
+the `gpg` command for `gpg --dearmor`, which comes from the `gpg` package, and
+that was already installed. So the script checks for `gpg`.
+
+### The backup of daemon.json
+
+`nvidia-ctk runtime configure` adds an `nvidia` runtime to
+`/etc/docker/daemon.json`, and creates the file if there isn't one. This
+machine has none. So that the change can be undone exactly, the install backs
+the file up first, under `/var/backups/nvidia-container-toolkit/`:
+
+- The copy keeps the file's full path. `/etc/docker/daemon.json` is saved as
+  `/var/backups/nvidia-container-toolkit/etc/docker/daemon.json`. Docker has
+  more than one `daemon.json`: a rootless Docker reads one from the user's
+  `~/.config/docker/`. Keeping the full path means two files with the same
+  name never share a backup, and each backup shows where it came from.
+- A file that doesn't exist yet gets an empty `daemon.json.absent` marker
+  instead, which tells the uninstall to delete the file, not restore it.
+- An existing backup is never replaced, so running the install again keeps
+  the true original.
+
+## Why there is an undo script
+
+The driver check is there because the toolkit is useless without an NVIDIA
+GPU. I was concerned that someone without one could still force the install:
+by removing the check, by running the first version, or by typing the
+commands by hand. The check is the only thing that looks for a GPU; the
+commands themselves only add a repository, install packages and edit a file.
+The likely result is a machine
+with an extra apt repository and key, four packages that do nothing, and a
+Docker configuration that names a runtime that can't work. Once they realise
+the mistake, they need a clean way back, not a hunt through `/etc` for what
+changed.
+
+So the install became two scripts: one that makes the changes and one that
+reverses them. `uninstall-nvidia-container-toolkit.sh` works in the reverse
+order of the install, and each step checks first and acts only on what is
+still there. It is safe to run more than once, or after an install that
+stopped part way.
+
+1. **Docker's configuration.**
+   - It restores every backup under `/var/backups/nvidia-container-toolkit/`,
+     however many there are. The original location is the backup's path with
+     the backup folder taken off the front. A `.absent` marker means the file
+     is deleted. A file that already matches its backup is left alone. Then
+     the backup folder is deleted, so a later install backs up afresh.
+   - Each changed file restarts the Docker that reads it. A system file
+     restarts the system service with `sudo systemctl restart docker`. The
+     current user's own rootless `daemon.json` runs
+     `systemctl --user try-restart docker`, without `sudo`, because under
+     `sudo` the `--user` option would point at root's services. `try-restart`
+     restarts rootless Docker only if it is running, and the script first
+     checks that the service exists, because `try-restart` exits with 5 for a
+     missing one and `set -e` would stop the script there. For another user's
+     rootless file, it prints the command that user must run.
+   - **If there are no backups**, as after an install by the first version or
+     by hand, it falls back to editing the file. It removes only the `nvidia`
+     runtime, and `default-runtime` if that is `nvidia`, and deletes the file
+     if nothing else is left. This covers the forced install described above.
+2. **The packages.** It purges whichever of `nvidia-container-toolkit`,
+   `nvidia-container-toolkit-base`, `libnvidia-container-tools` and
+   `libnvidia-container1` are on disk, including any removed with their
+   configuration left behind. Purging also deletes
+   `/etc/nvidia-container-runtime/`.
+3. **The repository file** is deleted, and `apt update` is run so apt forgets
+   NVIDIA's packages.
+4. **The signing key** is deleted.
+
+It leaves `ca-certificates`, `curl` and `gpg` alone, because they were
+installed before step 2 and step 1's Docker repository needs them. It also
+leaves Docker and any NVIDIA driver alone.
+
+It doesn't yet remove the test image, `nvidia/cuda:12.4.1-base-ubuntu22.04`,
+so after an install that downloaded it, the machine isn't fully back to how
+it was. Removing it is only right when the install downloaded it, not when
+the image was there before. One way is for the install to record the
+download in the backup folder, and for the uninstall to remove the image only
+when that record is there.
+
+Restoring puts back the whole original file, so any other change made to
+`daemon.json` after the install is lost. The script's comments say so.
+
+## How the scripts were tested
+
+Both scripts passed `bash -n`. Because this machine has no GPU, the install
+can't get past its first check here, so most of the testing used copies of
+the scripts in a scratch folder:
+
+- With a stand-in `nvidia-smi` and a stand-in `sudo` that only printed what
+  it would run, the install made every change in the right order and exited 0.
+- Against a scratch copy of the file system, with `apt`, `systemctl` and
+  `nvidia-ctk` faked and the file commands run for real:
+  - With no `daemon.json` before the install, the install wrote the `.absent`
+    marker and the uninstall deleted the `daemon.json` that `nvidia-ctk` had
+    created. Nothing was left behind.
+  - With a `daemon.json` holding its own setting, the install backed it up, a
+    second install kept that backup, and after the uninstall `cmp` showed the
+    file was identical to the original.
+  - Backups of `/etc/docker/daemon.json` and two rootless files from different
+    home folders were each restored to their own folder, with the right
+    restart or message for each.
+  - Running the uninstall again found nothing to undo.
+- A stand-in `dpkg-query` checked that the uninstall purges packages that are
+  installed (`ii`) or left with their configuration (`rc`), and skips ones
+  that aren't on disk.
+- Stand-ins for `docker` and `sg` checked the GPU test:
+
+  | Case | Result |
+  |---|---|
+  | First run, image missing | Downloads the image, runs the test, exit 0 |
+  | Rerun, everything in place | No download, runs the test, exit 0 |
+  | Image can't be downloaded | Says the test can't run, exit 1 |
+  | `nvidia-smi` fails in the container | "The GPU test failed", exit 1 |
+  | `docker` group not active | Runs through `sg`, exit 0 |
+
+The real `apt purge`, the file removals and the GPU test have not run on a
+real system. That would take an actual install, which needs an NVIDIA GPU.
+
+## The runs in output.out
+
+`output.out` in this folder is ignored by git. It holds the two real runs on
+this machine, both on 2026-12-11:
+
+```text
+===== 2026-12-11 16:12:14  install-nvidia-container-toolkit =====
+ No working NVIDIA driver (nvidia-smi failed). Install the driver first; nothing was changed.
+
+===== 2026-12-11 16:16:13  uninstall-nvidia-container-toolkit =====
+ No backups to restore in /var/backups/nvidia-container-toolkit
+ Docker has no nvidia runtime configured
+ No toolkit packages installed
+ NVIDIA's repository isn't configured
+ NVIDIA's signing key isn't present
+```
+
+The install stopped at the driver check, as intended. Afterwards none of the
+files it would create existed: no `daemon.json`, no backup folder, no
+repository file and no key. The uninstall then found nothing to undo and made
+no `sudo` calls. The log holds no login name, machine name or home path.
+
+## What I learned
+
+- **Lesson commands go out of date.** The per-distribution URL was replaced
+  by one `stable/deb` list, and the lesson still uses the old one. Checking
+  the vendor's current guide before running anything caught it.
+- **Mint isn't Ubuntu to every script.** Mint's `ID` and `VERSION_ID` name
+  Mint, not the Ubuntu release it is built on, so any URL built from them can
+  fail.
+- **`curl` needs `-f` in a pipeline.** Without it, an HTTP error is a success,
+  and the error page flows on into whatever comes next.
+- **A package name in a guide isn't always the package you need.** `gnupg2`
+  is a transitional package on Ubuntu 24.04, and its version requirement
+  would have upgraded nine packages.
+- **Check what can't be installed before changing anything.** The driver
+  check means a machine without a GPU is never half set up.
+- **Anything an install changes should be undoable.** Backing up a file
+  before changing it, keyed by its full path, lets the undo put back exactly
+  what was there, including "nothing".
+- **`systemctl --user` runs as the user.** Under `sudo` it would manage
+  root's services instead.
+- **A test shouldn't change the system on its own.** `docker run` downloads a
+  missing image without asking. Checking for the image and pulling it
+  explicitly makes the download visible in the log, and `--pull=never` keeps
+  the test from doing it again.
+
+## Running the scripts
+
+From `07-docker-for-ai/scratch`:
+
+```bash
+bash manual/Steps/02/install-nvidia-container-toolkit.sh
+bash manual/Steps/02/uninstall-nvidia-container-toolkit.sh
+```
+
+The install needs a working NVIDIA driver and Docker from step 1. The
+uninstall can be run at any time; on a machine without the toolkit, it
+reports that there is nothing to undo.
