@@ -1,11 +1,5 @@
 #!/bin/bash
 
-YELLOW='\033[1;33m'
-CYAN='\033[1;4;36m'
-NC='\033[0m' # no color
-heading() { echo -e "${CYAN}*** $1 ***${NC}"; }
-info_heading() { echo -e "${YELLOW} $1 ${NC}";  }
-
 # Safety options. Any error message is saved to output.out.
 #   -e          stop at the first command that fails, with its exit code
 #   -u          stop on a variable that was never set (catches typos)

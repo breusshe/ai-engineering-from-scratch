@@ -6,6 +6,12 @@
 #
 # A step can define a function named cleanup. It runs when the step exits,
 # whether the step succeeded or failed, and its output is saved too.
+#
+# It also loads _colors.sh from this folder, so every step can use YELLOW,
+# CYAN, NC, heading and info_heading without defining them.
+
+# BASH_SOURCE[0] is this file, so _colors.sh is found next to it.
+. "$(dirname "${BASH_SOURCE[0]}")/_colors.sh"
 
 # "$0" is the step script that loaded this file, not this file, so output.out
 # goes in that lesson's ai-scripted/ folder. This runs before the step changes

@@ -4,6 +4,7 @@ Tools that work across lessons:
 
 - `run-steps.sh` runs a lesson's Build It steps one at a time.
 - `_output.sh` is loaded by every step script and saves what the step prints.
+- `_colors.sh` holds the colours and message helpers. `_output.sh` loads it.
 
 ## Where the step scripts are
 
@@ -84,6 +85,30 @@ It isn't run on its own. Once loaded, it:
 - Waits for all of that output to be written before the step exits, so the
   next step's output doesn't mix with it.
 - Keeps the step's exit code, so `run-steps.sh` still sees whether it failed.
+- Loads `_colors.sh` from this folder, so the step can use its colours and
+  helpers.
+
+## _colors.sh
+
+Colours and message helpers shared by the scripts in every lesson's
+`scratch/` folder, so each script doesn't define its own:
+
+| Name | What it is |
+|---|---|
+| `YELLOW`, `CYAN`, `NC` | Colour codes for `echo -e`. `NC` ("no colour") ends a colour |
+| `heading "text"` | Prints `*** text ***` in bold, underlined cyan |
+| `info_heading "text"` | Prints the text in bold yellow, for status messages such as "already installed" |
+
+`_output.sh` loads it, so any script that loads `_output.sh` can use them. A
+script that doesn't want logging can load `_colors.sh` on its own:
+
+```bash
+. "$(dirname "$0")/../../../../../scratch/_colors.sh"
+```
+
+The colour codes are printed even when the output goes to a file. After
+`_output.sh` runs, everything goes through `tee`, so a check for a terminal
+would always turn them off. `less -R output.out` shows the log in colour.
 
 ## output.out
 
