@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 
 # Verify Docker installation
 docker --version
-docker compose --version
+docker compose version
 #sudo docker run hello-world # test Docker installation done later.  Here for historical reference.
 #sudo systemctl status docker      # if it isn't running: sudo systemctl start docker
 
