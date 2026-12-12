@@ -25,6 +25,8 @@ and what each one does now:
 | `10e43110` | The test image listed by the install and removed by the uninstall |
 | `d907a571` | This note updated for the GPU test, the image cleanup and the newest runs |
 | `36cf5b48` | This commit list brought up to date |
+| `e13e229b` | The test image chosen to fit the host: CUDA with a driver, `python:3.12-slim` without |
+| `6bad06c3` | This note updated for the host-specific test image |
 
 ## The first version
 
