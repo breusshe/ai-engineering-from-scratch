@@ -12,7 +12,7 @@ and what each one does now:
 
 | File | What it does |
 |---|---|
-| [`install-nvidia-container-toolkit.sh`](install-nvidia-container-toolkit.sh) | Checks for an NVIDIA driver and Docker, then adds NVIDIA's apt repository, installs the toolkit, registers it with Docker, and tests that a container can run `nvidia-smi` |
+| [`install-nvidia-container-toolkit.sh`](install-nvidia-container-toolkit.sh) | Checks for an NVIDIA driver and Docker, then adds NVIDIA's apt repository, installs the toolkit, registers it with Docker, and tests it with a container: `nvidia-smi` in a CUDA image on a host with a driver, or a line of Python in `python:3.12-slim` on one without |
 | [`uninstall-nvidia-container-toolkit.sh`](uninstall-nvidia-container-toolkit.sh) | Undoes everything the install did and returns the machine to how it was before |
 
 | Commit | Change |
@@ -24,6 +24,7 @@ and what each one does now:
 | `ae10dcb3` | This note added |
 | `10e43110` | The test image listed by the install and removed by the uninstall |
 | `d907a571` | This note updated for the GPU test, the image cleanup and the newest runs |
+| `36cf5b48` | This commit list brought up to date |
 
 ## The first version
 
@@ -122,9 +123,9 @@ The install follows the same pattern as step 1's install script.
    doesn't already list the `nvidia` runtime. Before `nvidia-ctk` changes the
    file, the script backs it up (see below). Docker reads the file only when
    it starts, so it is restarted after the change.
-8. **A GPU test** runs `nvidia-smi` inside a container (see below).
+8. **A container test** runs a test image chosen for the host (see below).
 
-### The GPU test
+### The container test
 
 I added the lesson's test to the end of the script:
 
@@ -134,12 +135,35 @@ docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
 
 Run as is, it had two problems. On a machine without the image, `docker run`
 downloads it without saying so, as a side effect of the test. And it ran
-every time, even when it couldn't work. So the test now runs only when it can:
+every time, even on a host where it couldn't work. So the test now picks an
+image that fits the host and runs only when that image is present:
 
-1. **`nvidia-smi` must work on the host.** The image doesn't contain
-   `nvidia-smi`; the toolkit mounts the host's copy into the container. If it
-   doesn't work, the test is skipped. In practice the driver check at the top
-   has already stopped the script by then.
+1. **The image depends on whether `nvidia-smi` works on the host.** Build It
+   step 3 compares base images, and two of them fit here. The script names
+   both, then sets `test_image` to one:
+
+   ```bash
+   cuda_image=nvidia/cuda:12.4.1-base-ubuntu22.04 # For systems with CUDA
+   cpu_image=python:3.12-slim                     # For systems without CUDA
+   ```
+
+   | Host | Image | Command in the container | A pass shows |
+   |---|---|---|---|
+   | `nvidia-smi` works | `nvidia/cuda:12.4.1-base-ubuntu22.04` | `nvidia-smi`, with `--gpus all` | Docker can use the GPU |
+   | `nvidia-smi` fails | `python:3.12-slim` | `python -c "print(...)"`, without `--gpus all` | Docker can run a container, nothing more |
+
+   The CUDA image doesn't contain `nvidia-smi`; the toolkit mounts the host's
+   copy into the container, so that test can only pass when the driver works.
+   Without a GPU, `--gpus all` would fail, so the CPU test leaves it out, and
+   its pass message says that GPU access wasn't tested. The script prints
+   which image it chose.
+
+   In practice the CPU branch doesn't run yet. The driver check at the top
+   still exits 1 on a host without a working `nvidia-smi`, before anything is
+   changed, so on this machine the script never reaches the test. I kept that
+   check: letting the install go on without a driver would install the four
+   toolkit packages on a machine that can't use them, which is the mistake
+   the uninstall script exists to undo.
 2. **The image must be present.** `docker image inspect` checks for it. If
    it's missing, the script downloads it once with an explicit `docker pull`
    and says so in the log. If the download fails, it says the test can't run
@@ -148,9 +172,10 @@ every time, even when it couldn't work. So the test now runs only when it can:
    when it exits, so no run leaves a stopped container behind. `--pull=never`
    stops `docker run` from downloading anything on its own. The image is kept,
    so a rerun doesn't download it again.
-4. **The result goes in the log.** A pass says that Docker can use the GPU. A
-   failure says so and exits 1, so a broken setup doesn't end looking like a
-   success.
+4. **The result goes in the log.** A pass says what the test showed: that
+   Docker can use the GPU, or that it ran the CPU image without testing the
+   GPU. A failure says so and exits 1, so a broken setup doesn't end looking
+   like a success.
 
 Each Docker command goes through a small function, `as_docker`. It runs the
 command directly when Docker answers, and through `sg docker -c` when it
@@ -172,11 +197,15 @@ fact through a list of image names. The images themselves never move.
   download it, and `docker image rm` to remove it.
 - **Only the name goes in the backup folder.** In both scripts,
   `pulled_images` is a path, `/var/backups/nvidia-container-toolkit/pulled-images`.
-  That file is plain text, with one image name per line:
+  That file is plain text, with one image name per line. It holds whichever
+  test image the install downloaded, for example:
 
   ```text
   nvidia/cuda:12.4.1-base-ubuntu22.04
   ```
+
+  The uninstall doesn't need to know which image the install chose, since it
+  removes whatever names are in the list.
 
 - **The install writes the name only after it downloads the image.** If
   `docker image inspect` finds the image, nothing is written. If it doesn't,
@@ -245,8 +274,9 @@ order of the install, and each step checks first and acts only on what is
 still there. It is safe to run more than once, or after an install that
 stopped part way.
 
-0. **The test image.** The GPU test is the last thing the install does, so
-   removing its image comes first. The uninstall reads each image name from
+0. **The test image.** The container test is the last thing the install
+   does, so removing its image comes first, whether it was the CUDA image or
+   `python:3.12-slim`. The uninstall reads each image name from
    `pulled-images` (see [Tracking the test image](#tracking-the-test-image))
    and removes that image from Docker's storage with `docker image rm`, or
    reports it as already gone. Then the list is deleted. `docker image rm` fails while a container still uses the
@@ -315,7 +345,8 @@ the scripts in a scratch folder:
 - A stand-in `dpkg-query` checked that the uninstall purges packages that are
   installed (`ii`) or left with their configuration (`rc`), and skips ones
   that aren't on disk.
-- Stand-ins for `docker` and `sg` checked the GPU test:
+- Stand-ins for `docker` and `sg` checked the container test. These ran
+  before the test chose its image, so they cover the GPU test:
 
   | Case | Result |
   |---|---|
@@ -324,6 +355,15 @@ the scripts in a scratch folder:
   | Image can't be downloaded | Says the test can't run, exit 1 |
   | `nvidia-smi` fails in the container | "The GPU test failed", exit 1 |
   | `docker` group not active | Runs through `sg`, exit 0 |
+- After the image choice was added, the test block alone ran again with
+  stand-ins for `docker`, `sg`, `sudo` and `nvidia-smi`:
+
+  | Case | Result |
+  |---|---|
+  | No GPU, first run | Picks `python:3.12-slim`, downloads and lists it, runs Python without `--gpus all`, exit 0 |
+  | No GPU, rerun | No download, runs the test, exit 0 |
+  | GPU | Picks the CUDA image, runs `nvidia-smi` with `--gpus all`, exit 0 |
+  | No GPU, `docker` group not active | Runs through `sg`; the quoted Python argument arrives in one piece, exit 0 |
 - A stand-in `docker` that kept track of whether the image existed checked
   that the image is removed only when the install downloaded it:
 
@@ -334,7 +374,7 @@ the scripts in a scratch folder:
   | Image in use when uninstalling | "Couldn't remove", `daemon.json` restored, only the list kept, exit 0 |
   | The same, run again once the image is free | The image and the list are removed, and nothing is left |
 
-The real `apt purge`, the file removals, the GPU test and the image removal
+The real `apt purge`, the file removals, the container test (with either image) and the image removal
 have not run on a real system. That would take an actual install, which needs an NVIDIA GPU.
 
 ## The runs in output.out
@@ -361,7 +401,7 @@ used the current versions of both scripts:
 The install stopped at its first check, because `nvidia-smi` doesn't work on
 a machine without an NVIDIA GPU, and exited 1. Nothing after the check ran:
 no packages, no repository, no key, no change to `daemon.json`, no backup,
-and no GPU test. Because the test never ran, the test image wasn't
+and no container test. Because the test never ran, the test image wasn't
 downloaded, so nothing was added to a `pulled-images` list.
 
 ### The uninstall (17:10:16)
@@ -407,6 +447,9 @@ The log holds no login name, machine name or home path.
   missing image without asking. Checking for the image and pulling it
   explicitly makes the download visible in the log, and `--pull=never` keeps
   the test from doing it again.
+- **A test should fit the machine it runs on.** A GPU test can't pass
+  without a GPU, so the install picks the CUDA image or the CPU-only Python
+  image from step 3's list, and says which one it tested.
 - **Undo only what you did.** The uninstall removes the test image only when
   the install's own list says the install downloaded it, so an image that was
   there before stays.
