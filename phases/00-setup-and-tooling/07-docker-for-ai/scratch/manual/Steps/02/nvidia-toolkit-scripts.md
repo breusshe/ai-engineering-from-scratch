@@ -20,6 +20,7 @@ and what each one does now:
 | `d45b7729` | The first version: the lesson's commands, copied as written |
 | `f2dbc2a6` | The install made safe to rerun, with checks and a backup of `daemon.json` |
 | `1861234a` | The uninstall script added |
+| `a065b28c` | A GPU test added to the end of the install |
 
 ## The first version
 
@@ -154,6 +155,46 @@ doesn't, which is the case until the user logs out and back in after step 1
 adds them to the `docker` group. `verify-docker.sh` in step 1 uses `sg` the
 same way.
 
+### Tracking the test image
+
+The uninstall should remove the test image only if the install downloaded
+it, not if the image was on the machine before. The two scripts share that
+fact through a list of image names. The images themselves never move.
+
+- **The image stays in Docker's storage.** `docker pull` hands the image to
+  the Docker daemon, which keeps it in its own storage. On this machine
+  `docker info` reports that folder as `/var/lib/docker`. The scripts never
+  read or copy those files; they only use Docker's commands:
+  `docker image inspect` to check whether the image exists, `docker pull` to
+  download it, and `docker image rm` to remove it.
+- **Only the name goes in the backup folder.** In both scripts,
+  `pulled_images` is a path, `/var/backups/nvidia-container-toolkit/pulled-images`.
+  That file is plain text, with one image name per line:
+
+  ```text
+  nvidia/cuda:12.4.1-base-ubuntu22.04
+  ```
+
+- **The install writes the name only after it downloads the image.** If
+  `docker image inspect` finds the image, nothing is written. If it doesn't,
+  the script runs `docker pull`, and only if that succeeds does it append the
+  name with `echo "$test_image" | sudo tee -a "$pulled_images"`. A failed
+  download leaves no entry, so the uninstall never tries to remove an image
+  that was never there.
+- **The uninstall reads the names and asks Docker to remove each image.**
+  For each name in the list, it runs `docker image rm`, or reports the image
+  as already gone. Then it deletes the list. With no list, it leaves every
+  image alone and says that the install downloaded none.
+
+The list sits in the backup folder because that folder is the install's
+record of what it changed. The `daemon.json` copy records what a file looked
+like before the change. The list records that the install added something
+that wasn't there. With both in one root-owned folder, the uninstall reads
+one place, and deleting the folder clears the whole record. The difference is
+that a backup is copied back into place, while a name in the list is used to
+remove something. For that reason the uninstall never treats the list as a
+backup (see step 1 of the uninstall below).
+
 ### gpg instead of gnupg2
 
 NVIDIA's guide names `gnupg2`. On Ubuntu 24.04, which Mint 22.3 is built on,
@@ -201,12 +242,24 @@ order of the install, and each step checks first and acts only on what is
 still there. It is safe to run more than once, or after an install that
 stopped part way.
 
+0. **The test image.** The GPU test is the last thing the install does, so
+   removing its image comes first. The uninstall reads each image name from
+   `pulled-images` (see [Tracking the test image](#tracking-the-test-image))
+   and removes that image from Docker's storage with `docker image rm`, or
+   reports it as already gone. Then the list is deleted. `docker image rm` fails while a container still uses the
+   image, such as one left by a `docker run` without `--rm`. The script then
+   says so, points to `docker ps -a`, and keeps the list, so running the
+   uninstall again after removing that container finishes the job.
 1. **Docker's configuration.**
    - It restores every backup under `/var/backups/nvidia-container-toolkit/`,
      however many there are. The original location is the backup's path with
      the backup folder taken off the front. A `.absent` marker means the file
      is deleted. A file that already matches its backup is left alone. Then
      the backup folder is deleted, so a later install backs up afresh.
+   - `pulled-images` lives in the same folder but is never treated as a
+     backup. If step 0 kept it, everything else in the folder is deleted and
+     the list stays. A folder holding only the list doesn't count as having
+     backups, so the fallback below still runs when it should.
    - Each changed file restarts the Docker that reads it. A system file
      restarts the system service with `sudo systemctl restart docker`. The
      current user's own rootless `daemon.json` runs
@@ -232,13 +285,6 @@ stopped part way.
 It leaves `ca-certificates`, `curl` and `gpg` alone, because they were
 installed before step 2 and step 1's Docker repository needs them. It also
 leaves Docker and any NVIDIA driver alone.
-
-It doesn't yet remove the test image, `nvidia/cuda:12.4.1-base-ubuntu22.04`,
-so after an install that downloaded it, the machine isn't fully back to how
-it was. Removing it is only right when the install downloaded it, not when
-the image was there before. One way is for the install to record the
-download in the backup folder, and for the uninstall to remove the image only
-when that record is there.
 
 Restoring puts back the whole original file, so any other change made to
 `daemon.json` after the install is lost. The script's comments say so.
@@ -275,20 +321,31 @@ the scripts in a scratch folder:
   | Image can't be downloaded | Says the test can't run, exit 1 |
   | `nvidia-smi` fails in the container | "The GPU test failed", exit 1 |
   | `docker` group not active | Runs through `sg`, exit 0 |
+- A stand-in `docker` that kept track of whether the image existed checked
+  that the image is removed only when the install downloaded it:
 
-The real `apt purge`, the file removals and the GPU test have not run on a
-real system. That would take an actual install, which needs an NVIDIA GPU.
+  | Case | Result |
+  |---|---|
+  | Image absent before the install | The install downloads and lists it; the uninstall removes it, and nothing is left |
+  | Image already there before the install | The install doesn't list it; the uninstall leaves it |
+  | Image in use when uninstalling | "Couldn't remove", `daemon.json` restored, only the list kept, exit 0 |
+  | The same, run again once the image is free | The image and the list are removed, and nothing is left |
+
+The real `apt purge`, the file removals, the GPU test and the image removal
+have not run on a real system. That would take an actual install, which needs an NVIDIA GPU.
 
 ## The runs in output.out
 
-`output.out` in this folder is ignored by git. It holds the two real runs on
-this machine, both on 2026-12-11:
+`output.out` in this folder is ignored by git. Each run of either script is
+added to it. This section covers the two newest runs, from 2026-12-11, which
+used the current versions of both scripts:
 
 ```text
-===== 2026-12-11 16:12:14  install-nvidia-container-toolkit =====
+===== 2026-12-11 17:10:12  install-nvidia-container-toolkit =====
  No working NVIDIA driver (nvidia-smi failed). Install the driver first; nothing was changed.
 
-===== 2026-12-11 16:16:13  uninstall-nvidia-container-toolkit =====
+===== 2026-12-11 17:10:16  uninstall-nvidia-container-toolkit =====
+ The install downloaded no test image
  No backups to restore in /var/backups/nvidia-container-toolkit
  Docker has no nvidia runtime configured
  No toolkit packages installed
@@ -296,10 +353,32 @@ this machine, both on 2026-12-11:
  NVIDIA's signing key isn't present
 ```
 
-The install stopped at the driver check, as intended. Afterwards none of the
-files it would create existed: no `daemon.json`, no backup folder, no
-repository file and no key. The uninstall then found nothing to undo and made
-no `sudo` calls. The log holds no login name, machine name or home path.
+### The install (17:10:12)
+
+The install stopped at its first check, because `nvidia-smi` doesn't work on
+a machine without an NVIDIA GPU, and exited 1. Nothing after the check ran:
+no packages, no repository, no key, no change to `daemon.json`, no backup,
+and no GPU test. Because the test never ran, the test image wasn't
+downloaded, so nothing was added to a `pulled-images` list.
+
+### The uninstall (17:10:16)
+
+The uninstall worked through its steps in order and found nothing to undo:
+
+| Line | Step | What it means |
+|---|---|---|
+| The install downloaded no test image | 0 | There is no `pulled-images` list, so every Docker image is left alone |
+| No backups to restore | 1a | The install made no backup, so there is nothing to put back |
+| Docker has no nvidia runtime configured | 1b | There is no `daemon.json` with an `nvidia` runtime to clean up |
+| No toolkit packages installed | 2 | None of the four packages are on disk |
+| NVIDIA's repository isn't configured | 3 | There is no list file to remove |
+| NVIDIA's signing key isn't present | 4 | There is no key to remove |
+
+It made no `sudo` calls, so it didn't ask for a password. Together, the two
+runs show that on a machine without a GPU, the install leaves the system as
+it found it, and the uninstall confirms there is nothing left behind.
+
+The log holds no login name, machine name or home path.
 
 ## What I learned
 
@@ -325,6 +404,9 @@ no `sudo` calls. The log holds no login name, machine name or home path.
   missing image without asking. Checking for the image and pulling it
   explicitly makes the download visible in the log, and `--pull=never` keeps
   the test from doing it again.
+- **Undo only what you did.** The uninstall removes the test image only when
+  the install's own list says the install downloaded it, so an image that was
+  there before stays.
 
 ## Running the scripts
 
