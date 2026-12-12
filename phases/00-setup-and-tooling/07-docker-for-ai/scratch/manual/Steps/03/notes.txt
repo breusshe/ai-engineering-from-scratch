@@ -1,0 +1,1 @@
+Step 03 is only a selection for the Docker base image that is used in Step 02 and Step 04.  All information relevant to my build of the lesson can be found in the Step 02 and 04 markdown files and scripts.
