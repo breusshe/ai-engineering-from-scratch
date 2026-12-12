@@ -119,7 +119,11 @@ fi
 # host's copy into the container, so it must work on the host first.
 # --rm removes the container when it exits, so reruns leave nothing behind.
 # The image is kept, so a rerun doesn't download it again.
+# An image this script downloads is listed in $pulled_images, so the
+# uninstall script removes it. An image that was already there isn't listed,
+# so the uninstall leaves it alone.
 test_image=nvidia/cuda:12.4.1-base-ubuntu22.04
+pulled_images="$backup_root/pulled-images"
 
 # Run a docker command. Until the user logs out and back in after step 1, the
 # docker group isn't active in their session, so the command then goes
@@ -135,7 +139,10 @@ as_docker() {
 if ! command -v nvidia-smi >/dev/null || ! nvidia-smi >/dev/null 2>&1; then
   info_heading "Skipping the GPU test: nvidia-smi doesn't work on the host"
 elif as_docker docker image inspect "$test_image" >/dev/null 2>&1 ||
-     { info_heading "Downloading the test image: $test_image"; as_docker docker pull "$test_image"; }; then
+     { info_heading "Downloading the test image: $test_image"
+       as_docker docker pull "$test_image" &&
+       sudo mkdir -p "$backup_root" &&
+       echo "$test_image" | sudo tee -a "$pulled_images" >/dev/null; }; then
   if as_docker docker run --rm --pull=never --gpus all "$test_image" nvidia-smi; then
     info_heading "Docker can use the GPU: nvidia-smi ran inside $test_image"
   else

@@ -24,6 +24,45 @@ daemon_json=/etc/docker/daemon.json
 nvidia_list=/etc/apt/sources.list.d/nvidia-container-toolkit.list
 nvidia_key=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
 backup_root=/var/backups/nvidia-container-toolkit
+pulled_images="$backup_root/pulled-images"
+
+# Run a docker command. Until the user logs out and back in after step 1, the
+# docker group isn't active in their session, so the command then goes
+# through sg, which runs it with that group.
+as_docker() {
+  if docker info >/dev/null 2>&1; then
+    "$@"
+  else
+    sg docker -c "$(printf '%q ' "$@")"
+  fi
+}
+
+# 0. Remove the test image, if the install downloaded it. The install lists
+# each image it pulls in $pulled_images; an image that was there before the
+# install isn't listed, so it stays. docker image rm fails while a container
+# still uses the image, so a failure is reported and the list is kept, so the
+# uninstall can be run again after that container is removed.
+if [ -f "$pulled_images" ]; then
+  keep_list=false
+  while IFS= read -r image; do
+    [ -n "$image" ] || continue
+    if ! as_docker docker image inspect "$image" >/dev/null 2>&1; then
+      info_heading "The test image is already gone: $image"
+    elif as_docker docker image rm "$image"; then
+      info_heading "Removed the test image the install downloaded: $image"
+    else
+      info_heading "Couldn't remove $image; a container may still use it (see docker ps -a)"
+      keep_list=true
+    fi
+  done < "$pulled_images"
+  if [ "$keep_list" = false ]; then
+    sudo rm "$pulled_images"
+    # Leave the backup folder only if it still holds backups.
+    sudo rmdir --ignore-fail-on-non-empty "$backup_root"
+  fi
+else
+  info_heading "The install downloaded no test image"
+fi
 
 # 1a. Put back every original that the install script backed up.
 # Each backup sits at its file's full path under $backup_root, so the original
@@ -48,7 +87,8 @@ mark_changed() {
   esac
 }
 had_backups=false
-if [ -d "$backup_root" ]; then
+if [ -d "$backup_root" ] &&
+   [ -n "$(find "$backup_root" -type f ! -path "$pulled_images" -print -quit)" ]; then
   had_backups=true
   while IFS= read -r -d '' copy; do
     if [[ "$copy" == *.absent ]]; then
@@ -71,9 +111,14 @@ if [ -d "$backup_root" ]; then
         mark_changed "$file"
       fi
     fi
-  done < <(find "$backup_root" -type f -print0)
+  done < <(find "$backup_root" -type f ! -path "$pulled_images" -print0)
   info_heading "Removing the backups: $backup_root"
-  sudo rm -r "$backup_root"
+  if [ -f "$pulled_images" ]; then
+    # Step 0 kept the image list for a later run, so delete everything else.
+    sudo find "$backup_root" -mindepth 1 ! -path "$pulled_images" -delete
+  else
+    sudo rm -r "$backup_root"
+  fi
 else
   info_heading "No backups to restore in $backup_root"
 fi
