@@ -37,9 +37,11 @@ as_docker() {
   fi
 }
 
-# 0. Remove the test image, if the install downloaded it. The install lists
-# each image it pulls in $pulled_images; an image that was there before the
-# install isn't listed, so it stays. docker image rm fails while a container
+# 0. Remove the test image, if the install downloaded it. The install picks
+# nvidia/cuda on a host with a working NVIDIA driver and python:3.12-slim on
+# one without, and lists each image it pulls in $pulled_images, so either one
+# is found here. An image that was there before the install isn't listed, so
+# it stays. docker image rm fails while a container
 # still uses the image, so a failure is reported and the list is kept, so the
 # uninstall can be run again after that container is removed.
 if [ -f "$pulled_images" ]; then

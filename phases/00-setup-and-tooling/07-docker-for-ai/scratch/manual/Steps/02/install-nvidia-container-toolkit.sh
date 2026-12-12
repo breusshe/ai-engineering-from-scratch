@@ -114,15 +114,21 @@ else
   sudo systemctl restart docker
 fi
 
-# Test the installation by running a container with GPU access and executing
-# nvidia-smi. The image doesn't contain nvidia-smi: the toolkit mounts the
-# host's copy into the container, so it must work on the host first.
+# Test the installation by running a container. The image depends on the host:
+#   - With a working NVIDIA driver, the CUDA image runs nvidia-smi with
+#     --gpus all. The image doesn't contain nvidia-smi: the toolkit mounts the
+#     host's copy into the container, so this shows that Docker can use the GPU.
+#   - Without one, --gpus all would fail, so the CPU-only Python image (see
+#     Build It step 3) runs a line of Python instead. That shows Docker can run
+#     containers, but not that the toolkit works.
 # --rm removes the container when it exits, so reruns leave nothing behind.
 # The image is kept, so a rerun doesn't download it again.
 # An image this script downloads is listed in $pulled_images, so the
 # uninstall script removes it. An image that was already there isn't listed,
 # so the uninstall leaves it alone.
-test_image=nvidia/cuda:12.4.1-base-ubuntu22.04
+cuda_image=nvidia/cuda:12.4.1-base-ubuntu22.04 # For systems with CUDA
+cpu_image=python:3.12-slim                     # For systems without CUDA
+
 pulled_images="$backup_root/pulled-images"
 
 # Run a docker command. Until the user logs out and back in after step 1, the
@@ -136,20 +142,31 @@ as_docker() {
   fi
 }
 
-if ! command -v nvidia-smi >/dev/null || ! nvidia-smi >/dev/null 2>&1; then
-  info_heading "Skipping the GPU test: nvidia-smi doesn't work on the host"
-elif as_docker docker image inspect "$test_image" >/dev/null 2>&1 ||
-     { info_heading "Downloading the test image: $test_image"
-       as_docker docker pull "$test_image" &&
-       sudo mkdir -p "$backup_root" &&
-       echo "$test_image" | sudo tee -a "$pulled_images" >/dev/null; }; then
-  if as_docker docker run --rm --pull=never --gpus all "$test_image" nvidia-smi; then
-    info_heading "Docker can use the GPU: nvidia-smi ran inside $test_image"
+if command -v nvidia-smi >/dev/null && nvidia-smi >/dev/null 2>&1; then
+  test_image="$cuda_image"
+  test_run=(docker run --rm --pull=never --gpus all "$test_image" nvidia-smi)
+  test_passed="Docker can use the GPU: nvidia-smi ran inside $test_image"
+  test_failed="The GPU test failed: Docker couldn't run nvidia-smi inside $test_image"
+else
+  test_image="$cpu_image"
+  test_run=(docker run --rm --pull=never "$test_image" python -c "print('Hello from a CPU-only container')")
+  test_passed="Docker ran $test_image without a GPU; GPU access wasn't tested"
+  test_failed="The CPU test failed: Docker couldn't run Python inside $test_image"
+fi
+info_heading "Test image for this system: $test_image"
+
+if as_docker docker image inspect "$test_image" >/dev/null 2>&1 ||
+   { info_heading "Downloading the test image: $test_image"
+     as_docker docker pull "$test_image" &&
+     sudo mkdir -p "$backup_root" &&
+     echo "$test_image" | sudo tee -a "$pulled_images" >/dev/null; }; then
+  if as_docker "${test_run[@]}"; then
+    info_heading "$test_passed"
   else
-    info_heading "The GPU test failed: Docker couldn't run nvidia-smi inside $test_image"
+    info_heading "$test_failed"
     exit 1
   fi
 else
-  info_heading "Skipping the GPU test: the image $test_image couldn't be downloaded"
+  info_heading "Skipping the test: the image $test_image couldn't be downloaded"
   exit 1
 fi
