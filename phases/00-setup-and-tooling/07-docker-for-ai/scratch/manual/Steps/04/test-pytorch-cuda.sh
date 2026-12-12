@@ -1,0 +1,82 @@
+#!/bin/bash
+
+# Test PyTorch with CUDA in the ai-dev container.
+
+# Safety options. Any error message is saved to output.out.
+#   -e          stop at the first command that fails, with its exit code
+#   -u          stop on a variable that was never set (catches typos)
+#   -o pipefail in a pipeline (cmd1 | cmd2), count a failure in any
+#               command, not only the last one
+set -euo pipefail
+
+# Logging setup for analysis.
+. "$(dirname "$0")/../../../../../../../scratch/_output.sh"
+cd "$(dirname "$0")"
+
+# Run a docker command. Until the user logs out and back in after step 1, the
+# docker group isn't active in their session, so the command then goes
+# through sg, which runs it with that group.
+as_docker() {
+  if docker info >/dev/null 2>&1; then
+    "$@"
+  else
+    sg docker -c "$(printf '%q ' "$@")"
+  fi
+}
+
+# Docker comes from Build It step 1, and the ai-dev image from build.sh.
+# Both are checked before anything runs.
+image=ai-dev
+if command -v docker >/dev/null; then
+  info_heading "Docker found: $(docker --version)"
+else
+  info_heading "Docker isn't installed. Run ../01/install-and-configure-docker.sh first; nothing was run."
+  exit 1
+fi
+if as_docker docker image inspect "$image" >/dev/null 2>&1; then
+  info_heading "Image found: $image"
+else
+  info_heading "The $image image doesn't exist. Run build.sh first; nothing was run."
+  exit 1
+fi
+
+# Decide whether to pass --gpus all. It needs a working NVIDIA driver on the
+# host and the NVIDIA Container Toolkit from step 2; without them Docker
+# refuses to start the container. A host with the driver but not the toolkit
+# fails the same way, so the flag is tried with a container that only runs
+# true and exits. Without the flag, PyTorch reports CUDA: False and uses the
+# CPU.
+gpu_args=()
+if ! command -v nvidia-smi >/dev/null || ! nvidia-smi >/dev/null 2>&1; then
+  info_heading "No working NVIDIA driver (nvidia-smi failed), so --gpus all is left out"
+elif as_docker docker run --rm --gpus all "$image" true >/dev/null 2>&1; then
+  gpu_args=(--gpus all)
+  info_heading "Docker can pass the GPU to containers, so --gpus all is used"
+else
+  info_heading "The NVIDIA driver works, but Docker can't use the GPU (is the step 2 toolkit installed?), so --gpus all is left out"
+fi
+
+# The models folder is mounted into the container. If it doesn't exist,
+# Docker would create it owned by root, so it is made here first. A folder
+# that is there but owned by someone else, such as one Docker created as root
+# on an earlier run, is handed back to the current user. Only the folder
+# itself changes owner, not the files in it.
+models="$HOME/models"
+if [ -e "$models" ] && [ ! -d "$models" ]; then
+  info_heading "~/models exists but isn't a folder; nothing was run."
+  exit 1
+elif [ ! -d "$models" ]; then
+  mkdir -p "$models"
+  info_heading "Made the models folder: ~/models"
+elif [ -O "$models" ]; then
+  info_heading "Models folder found, owned by this user: ~/models"
+else
+  info_heading "~/models is owned by $(stat -c %U "$models"), so it is given back to this user"
+  sudo chown "$(id -u):$(id -g)" "$models"
+fi
+
+# Test PyTorch with CUDA in the ai-dev container.
+as_docker docker run --rm -it "${gpu_args[@]}" \
+    -v "$(pwd)":/workspace \
+    -v "$models":/models \
+    "$image" python -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
