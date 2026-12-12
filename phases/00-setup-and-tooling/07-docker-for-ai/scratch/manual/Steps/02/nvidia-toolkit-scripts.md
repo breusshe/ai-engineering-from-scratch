@@ -21,6 +21,9 @@ and what each one does now:
 | `f2dbc2a6` | The install made safe to rerun, with checks and a backup of `daemon.json` |
 | `1861234a` | The uninstall script added |
 | `a065b28c` | A GPU test added to the end of the install |
+| `ae10dcb3` | This note added |
+| `10e43110` | The test image listed by the install and removed by the uninstall |
+| `d907a571` | This note updated for the GPU test, the image cleanup and the newest runs |
 
 ## The first version
 
