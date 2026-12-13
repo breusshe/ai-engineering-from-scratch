@@ -64,10 +64,11 @@ fi
 # left empty, the volumes are kept.
 down_args=()
 
-# The question is shown with heading from _colors.sh. $(...) drops the newline
-# heading ends with, so the answer is typed on the same line. With no input to
-# read (no terminal, or </dev/null), read fails; "|| choice=" turns that into
-# an empty answer, which keeps the volumes, instead of set -e stopping here.
+# The question is shown with question from _colors.sh, in bold cyan. $(...)
+# drops the newline question ends with, so the answer is typed on the same
+# line. With no input to read (no terminal, or </dev/null), read fails;
+# "|| choice=" turns that into an empty answer, which keeps the volumes,
+# instead of set -e stopping here.
 read -r -p "$(question "Do you want to delete the volumes? (y/n):") " choice || choice=""
 if [[ "$choice" =~ ^[Yy]$ ]]; then
   down_args=(-v)
