@@ -1,17 +1,10 @@
 services:
   ai-dev:
     build:
-      context: .
-      dockerfile: Dockerfile
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+      context: ../04
+      dockerfile: Dockerfile.cpu
     volumes:
-      - ../../../:/workspace
+      - ./:/workspace
       - ~/models:/models
       - ~/datasets:/data
     ports:
