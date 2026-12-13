@@ -16,9 +16,10 @@ why.
 | [`docker-compose.yml`](docker-compose.yml) | The stack: `ai-dev` built from this folder, and `qdrant` |
 | [`Dockerfile.cpu`](Dockerfile.cpu) | Step 4's CPU-only Dockerfile, plus `qdrant-client` |
 | [`start-everything.sh`](start-everything.sh) | Starts the stack and waits until Qdrant answers |
+| [`stop-everything.sh`](stop-everything.sh) | Stops the stack, and asks whether to delete its volumes |
 | [`qdrant-test.ipynb`](qdrant-test.ipynb) | The Qdrant test with the temporary fix |
 | [`qdrant-test-fixed.ipynb`](qdrant-test-fixed.ipynb) | The same test from the rebuilt image |
-| [`clean-output-file.out`](clean-output-file.out) | A copy of `output.out` with four runs of the start script |
+| [`clean-output-file.out`](clean-output-file.out) | A copy of `output.out` with seven runs of the start script and eight of the stop script |
 
 | Commit | Change |
 |---|---|
@@ -28,6 +29,11 @@ why.
 | `03e1ceb0` | `start-everything.sh` added |
 | `f0489951` | `qdrant-client` 1.12.0 installed in this step's image |
 | `ef57fdb3` | The two Qdrant notebooks added |
+| `6135d6bd` | `CYAN_BOLD_UNDERLINE`, `CYAN_BOLD` and `question` in the shared `_colors.sh` |
+| `342649a1` | The client pin changed to `~=1.12.0` |
+| `3c37e8ec` | `stop-everything.sh` added |
+| `d7c27d86` | This note and the first copy of the log |
+| `607ff645` | A blank line in `stop-everything.sh` |
 
 Several versions of the compose file and the start script, described below,
 were never committed, so they aren't in the history.
@@ -372,6 +378,83 @@ showed the command it would run:
 subfolder itself fails the owner test, and `chown -R`, run as root, fixes
 everything beneath it.
 
+## stop-everything.sh
+
+`docker compose down` removes the containers and the network.
+`docker compose down -v` also deletes the volumes, and with them everything
+Qdrant has stored. The stop script makes that a question instead of a flag
+to remember.
+
+### How it is built
+
+It follows `start-everything.sh`: the same safety options, logging,
+`cd "$(dirname "$0")"`, `as_docker`, and checks for Docker and the Compose
+plugin. Then it does three things.
+
+1. **Shows what is there.** The project name comes from
+   `docker compose config`, which prints `name: "06"`; `tr -d '"'` removes
+   the quotes. `docker compose ps -a` lists the containers, stopped ones
+   included. The volumes are found by the label Compose puts on every volume
+   it creates, `com.docker.compose.project=06`, so no other project's volume
+   is ever counted.
+2. **Asks.** `down_args` starts as an empty array, and only a `y` or `Y`
+   answer sets it to `(-v)`:
+
+   ```bash
+   read -r -p "$(question "Do you want to delete the volumes? (y/n):") " choice || choice=""
+   if [[ "$choice" =~ ^[Yy]$ ]]; then
+     down_args=(-v)
+   fi
+   ```
+
+   - Enter, `n`, `yes`, or anything else keeps the volumes, so a stray key
+     can't delete them.
+   - With no input to read (no terminal, or `</dev/null`), `read` fails, and
+     `set -e` would end the script. `|| choice=""` turns that into an empty
+     answer, which keeps the volumes.
+   - `"${down_args[@]}"` with an empty array adds no argument at all, so one
+     `docker compose down "${down_args[@]}"` line serves both answers.
+3. **Confirms the result.** After `down`, it counts the containers left in
+   the project and lists the volumes left, or `none`.
+
+### The prompt's colour
+
+The prompt went through four versions, and the log shows each one:
+
+| Version | How the prompt was written | Looks like |
+|---|---|---|
+| 1 | `read -p "Do you want ..."` | plain text |
+| 2 | `$(heading "...")` | bold, underlined cyan, between `***` |
+| 3 | `$(question "...")`, with `question` using the underlined cyan | bold, underlined cyan |
+| 4 | `$(question "...")`, with `question` using `CYAN_BOLD` | bold cyan |
+
+`$(...)` drops the newline that `heading` and `question` end with, so the
+answer is typed on the same line as the question. For version 4, the shared
+[`_colors.sh`](../../../../../../../scratch/_colors.sh) got two named cyans,
+`CYAN_BOLD_UNDERLINE` for `heading` and `CYAN_BOLD` for `question`, in place
+of the single `CYAN`. The step scripts run with `set -u`, so a script that
+still used a removed name would stop with "unbound variable" instead of
+printing without colour. A search of the repository found no other users.
+
+`read -p` prints its prompt only when its input is a terminal. With the
+answer piped in, the question doesn't appear at all.
+
+### Testing it
+
+A copy in a temporary folder ran against a stand-in `docker`, so the real
+stack was never stopped:
+
+| Case | Result |
+|---|---|
+| Answer `y` or `Y` | `down -v`; volumes left: none |
+| Answer `n`, Enter, or `yes` | `down`; `06_qdrant_data` kept |
+| No input (`</dev/null`) | volumes kept, exit 0 |
+| A second run on a stopped stack | exit 0 |
+| No Compose plugin | exit 1, nothing stopped |
+
+Against the real Docker, read-only, `docker compose config` gave
+`name: "06"`, and the label filter found `06_qdrant_data`.
+
 ## Running as root
 
 `ai-dev` runs as root because the image sets no user:
@@ -458,7 +541,10 @@ protects files from mistakes, not from someone who sets out to misuse it.
 `output.out` is ignored by git, so `clean-output-file.out` is a copy. It
 needed no scrubbing: the folder guard logs `~/models` and `~/datasets`, not
 full paths, and `up -d` keeps Jupyter's token out of the script's output. It
-holds four runs of `start-everything.sh` from 2026-12-12:
+holds fifteen runs from 2026-12-12: seven of `start-everything.sh` and eight
+of `stop-everything.sh`.
+
+### The start runs
 
 | Run | Network `06_default` | Volume `06_qdrant_data` | Qdrant ready |
 |---|---|---|---|
@@ -466,6 +552,9 @@ holds four runs of `start-everything.sh` from 2026-12-12:
 | 20:46:08 | created | created | after 0 retries |
 | 20:48:36 | created | created | after 0 retries |
 | 20:53:00 | created | created | after 0 retries |
+| 21:29:50 | created | already there | after 0 retries |
+| 21:45:26 | created | already there | after 0 retries |
+| 22:14:56 | created | created | after 0 retries |
 
 Each run checked Docker 29.10.2 and Compose v5.8.1, found both folders owned
 by the user with everything in them, started both containers, and listed
@@ -477,16 +566,67 @@ NAME          IMAGE                   COMMAND                  SERVICE   CREATED
 06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    1 second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
 ```
 
-What the runs show:
+What the start runs show:
 
 - **Qdrant answered on the first try every time,** so the 60-second wait
   never had to retry.
-- **The volume was created again in runs 2 to 4,** so it had been deleted in
-  between, which is what `docker compose down -v` does. It was empty, so
-  nothing was lost; with indexed data, that would have meant embedding
-  everything again.
+- **The volume was created again in the 20:46 to 20:53 runs,** so it had been
+  deleted in between, which is what `docker compose down -v` does. It was
+  empty, so nothing was lost; with indexed data, that would have meant
+  embedding everything again.
+- **The volume was already there at 21:29 and 21:45:26,** so the stops before
+  them used plain `down`.
+- **The volume was created again at 22:14:56,** after the stop at 22:02:06
+  deleted it.
+- **The last line changed at 22:14:56.** That run is the first after the
+  closing message was changed to point to `stop-everything.sh` instead of
+  `docker compose down`.
 - **No run built an image.** The script calls plain `up -d`, so the rebuild
   with `qdrant-client` happened outside it, between the runs.
+
+### The stop runs
+
+| Run | Containers before | Volume before | Prompt version | Answer | Volume after |
+|---|---|---|---|---|---|
+| 21:45:03 | 2, up 15 minutes | `06_qdrant_data` | 1 | keep | `06_qdrant_data` |
+| 21:45:30 | 2, up 4 seconds | `06_qdrant_data` | 1 | delete | none |
+| 21:52:18 | none | none | 2 | delete | none |
+| 21:56:18 | none | none | 3 | keep | none |
+| 22:01:58 | none | none | 4 | keep | none |
+| 22:02:06 | none | none | 4 | delete | none |
+| 22:15:17 | 2, up 20 seconds | `06_qdrant_data` | 4 | keep | `06_qdrant_data` |
+| 22:15:24 | none | `06_qdrant_data` | 4 | delete | none |
+
+The prompt version is the one from [The prompt's colour](#the-prompts-colour),
+and the log's colour codes tell them apart.
+
+What the stop runs show:
+
+- **The two answers do what they say.** At 21:45:03, `down` removed both
+  containers and the network and left `06_qdrant_data`. The start at
+  21:45:26 found the volume still there and created only the network. At
+  21:45:30, `down -v` printed `Volume 06_qdrant_data Removed`. That is step
+  5's claim about named volumes, checked with Compose. The runs at 22:15
+  repeated it with the final version of the script.
+- **A kept volume can be deleted later.** At 22:15:24 the stack had no
+  containers, only the volume kept seven seconds earlier. `down -v` printed
+  only `Volume 06_qdrant_data Removed`. So the volume can be deleted after a
+  plain `down`, without starting the stack first.
+- **The typed answer isn't in the log.** What is typed goes into the script,
+  not out of it, so `tee` never sees it. The answer column above comes from
+  the line after the question, "keeping" or "deleting". The same reason puts
+  that line on the question's line in the log:
+
+  ```text
+  Do you want to delete the volumes? (y/n):  Stopping the stack and keeping its volumes
+  ```
+
+- **The prompt is in the log.** `read -p` writes its prompt to stderr, and
+  `_output.sh` sends stderr through `tee` with stdout.
+- **Stopping a stopped stack is harmless.** The runs from 21:52 to 22:02
+  found no containers and no volumes. `down` and `down -v` printed nothing and the
+  script ended normally. The script still asked the question with nothing to
+  delete.
 
 ## What I learned
 
@@ -515,6 +655,14 @@ What the runs show:
   should I want it, is `user:` with a writable `HOME`.
 - **A log shows what happened between runs.** Nothing in the start script
   deletes volumes, yet the log shows the volume created again three times.
+- **Ask before anything that can't be undone, and default to the safe
+  answer.** Only `y` deletes the volumes; anything else, or no answer at all,
+  keeps them.
+- **A log records output, not input.** The stop runs' answers can only be
+  read from what the script printed next.
+- **A shared file reaches every script.** Renaming a colour in `_colors.sh`
+  meant searching the repository first, and `set -u` makes a missed name
+  fail loudly.
 
 ## Running the stack
 
@@ -524,7 +672,7 @@ From `07-docker-for-ai/scratch`:
 bash manual/Steps/06/start-everything.sh
 docker compose -f manual/Steps/06/docker-compose.yml logs ai-dev
 docker compose -f manual/Steps/06/docker-compose.yml up -d --build
-docker compose -f manual/Steps/06/docker-compose.yml down
+bash manual/Steps/06/stop-everything.sh
 ```
 
 | Command | Use |
@@ -532,10 +680,10 @@ docker compose -f manual/Steps/06/docker-compose.yml down
 | `start-everything.sh` | Starts the stack and waits for Qdrant |
 | `logs ai-dev` | Shows Jupyter's URL with its token |
 | `up -d --build` | Rebuilds `ai-dev` after a change to `Dockerfile.cpu` |
-| `down` | Stops the stack and keeps `qdrant_data` |
+| `stop-everything.sh` | Stops the stack; asks whether to delete `qdrant_data` |
 
 With `-f`, Compose treats the compose file's folder as the project folder,
 so the relative paths and the project name `06` are the same as when the
-commands run from `manual/Steps/06`. Adding `-v` to `down` also deletes
-`qdrant_data`. Port 8888 can't be
-shared, so step 4's `test-jupyter.sh` can't run while the stack is up.
+commands run from `manual/Steps/06`. Both scripts `cd` to their own folder,
+so they work from anywhere. Port 8888 can't be shared, so step 4's
+`test-jupyter.sh` can't run while the stack is up.

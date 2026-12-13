@@ -96,3 +96,202 @@ NAME          IMAGE                   COMMAND                  SERVICE   CREATED
 [1;33m Qdrant is ready (after 0 retries). [0m
 [1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
 [1;33m To stop it, run from this folder: docker compose down [0m
+
+===== 2026-12-12 21:29:50  start-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Folder found, owned by this user with everything in it: ~/models [0m
+[1;33m Folder found, owned by this user with everything in it: ~/datasets [0m
+ Network 06_default Creating 
+ Network 06_default Created 
+ Container 06-qdrant-1 Creating 
+ Container 06-ai-dev-1 Creating 
+ Container 06-ai-dev-1 Created 
+ Container 06-qdrant-1 Created 
+ Container 06-qdrant-1 Starting 
+ Container 06-ai-dev-1 Starting 
+ Container 06-qdrant-1 Started 
+ Container 06-ai-dev-1 Started 
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    1 second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    1 second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Waiting up to 60 seconds for Qdrant to answer on port 6333... [0m
+[1;33m Qdrant is ready (after 0 retries). [0m
+[1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
+[1;33m To stop it, run from this folder: docker compose down [0m
+
+===== 2026-12-12 21:45:03  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED          STATUS          PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    15 minutes ago   Up 15 minutes   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    15 minutes ago   Up 15 minutes   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Volumes in project 06: 06_qdrant_data [0m
+Do you want to delete the volumes? (y/n): [1;33m Stopping the stack and keeping its volumes [0m
+[1;33m Running docker compose down  [0m
+ Container 06-ai-dev-1 Stopping 
+ Container 06-qdrant-1 Stopping 
+ Container 06-qdrant-1 Stopped 
+ Container 06-qdrant-1 Removing 
+ Container 06-qdrant-1 Removed 
+ Container 06-ai-dev-1 Stopped 
+ Container 06-ai-dev-1 Removing 
+ Container 06-ai-dev-1 Removed 
+ Network 06_default Removing 
+ Network 06_default Removed 
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: 06_qdrant_data [0m
+
+===== 2026-12-12 21:45:26  start-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Folder found, owned by this user with everything in it: ~/models [0m
+[1;33m Folder found, owned by this user with everything in it: ~/datasets [0m
+ Network 06_default Creating 
+ Network 06_default Created 
+ Container 06-qdrant-1 Creating 
+ Container 06-ai-dev-1 Creating 
+ Container 06-ai-dev-1 Created 
+ Container 06-qdrant-1 Created 
+ Container 06-qdrant-1 Starting 
+ Container 06-ai-dev-1 Starting 
+ Container 06-qdrant-1 Started 
+ Container 06-ai-dev-1 Started 
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    1 second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    1 second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Waiting up to 60 seconds for Qdrant to answer on port 6333... [0m
+[1;33m Qdrant is ready (after 0 retries). [0m
+[1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
+[1;33m To stop it, run from this folder: docker compose down [0m
+
+===== 2026-12-12 21:45:30  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED         STATUS         PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    4 seconds ago   Up 3 seconds   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    4 seconds ago   Up 4 seconds   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Volumes in project 06: 06_qdrant_data [0m
+Do you want to delete the volumes? (y/n): [1;33m Stopping the stack and deleting its volumes [0m
+[1;33m Running docker compose down -v [0m
+ Container 06-qdrant-1 Stopping 
+ Container 06-ai-dev-1 Stopping 
+ Container 06-qdrant-1 Stopped 
+ Container 06-qdrant-1 Removing 
+ Container 06-qdrant-1 Removed 
+ Container 06-ai-dev-1 Stopped 
+ Container 06-ai-dev-1 Removing 
+ Container 06-ai-dev-1 Removed 
+ Volume 06_qdrant_data Removing 
+ Network 06_default Removing 
+ Volume 06_qdrant_data Removed 
+ Network 06_default Removed 
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: none [0m
+
+===== 2026-12-12 21:52:18  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+[1;33m Project 06 has no volumes [0m
+[1;4;36m*** Do you want to delete the volumes? (y/n): ***[0m [1;33m Stopping the stack and deleting its volumes [0m
+[1;33m Running docker compose down -v [0m
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: none [0m
+
+===== 2026-12-12 21:56:18  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+[1;33m Project 06 has no volumes [0m
+[1;4;36mDo you want to delete the volumes? (y/n):[0m [1;33m Stopping the stack and keeping its volumes [0m
+[1;33m Running docker compose down  [0m
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: none [0m
+
+===== 2026-12-12 22:01:58  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+[1;33m Project 06 has no volumes [0m
+[1;36mDo you want to delete the volumes? (y/n):[0m [1;33m Stopping the stack and keeping its volumes [0m
+[1;33m Running docker compose down  [0m
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: none [0m
+
+===== 2026-12-12 22:02:06  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+[1;33m Project 06 has no volumes [0m
+[1;36mDo you want to delete the volumes? (y/n):[0m [1;33m Stopping the stack and deleting its volumes [0m
+[1;33m Running docker compose down -v [0m
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: none [0m
+
+===== 2026-12-12 22:14:56  start-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Folder found, owned by this user with everything in it: ~/models [0m
+[1;33m Folder found, owned by this user with everything in it: ~/datasets [0m
+ Network 06_default Creating 
+ Volume 06_qdrant_data Creating 
+ Volume 06_qdrant_data Created 
+ Network 06_default Created 
+ Container 06-qdrant-1 Creating 
+ Container 06-ai-dev-1 Creating 
+ Container 06-ai-dev-1 Created 
+ Container 06-qdrant-1 Created 
+ Container 06-qdrant-1 Starting 
+ Container 06-ai-dev-1 Starting 
+ Container 06-ai-dev-1 Started 
+ Container 06-qdrant-1 Started 
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    1 second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    1 second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Waiting up to 60 seconds for Qdrant to answer on port 6333... [0m
+[1;33m Qdrant is ready (after 0 retries). [0m
+[1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
+[1;33m To stop it, run stop-everything.sh in this folder; it asks whether to delete Qdrant's volume [0m
+
+===== 2026-12-12 22:15:17  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED          STATUS          PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    21 seconds ago   Up 20 seconds   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    21 seconds ago   Up 20 seconds   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Volumes in project 06: 06_qdrant_data [0m
+[1;36mDo you want to delete the volumes? (y/n):[0m [1;33m Stopping the stack and keeping its volumes [0m
+[1;33m Running docker compose down  [0m
+ Container 06-qdrant-1 Stopping 
+ Container 06-ai-dev-1 Stopping 
+ Container 06-qdrant-1 Stopped 
+ Container 06-qdrant-1 Removing 
+ Container 06-qdrant-1 Removed 
+ Container 06-ai-dev-1 Stopped 
+ Container 06-ai-dev-1 Removing 
+ Container 06-ai-dev-1 Removed 
+ Network 06_default Removing 
+ Network 06_default Removed 
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: 06_qdrant_data [0m
+
+===== 2026-12-12 22:15:24  stop-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Containers in project 06: [0m
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+[1;33m Volumes in project 06: 06_qdrant_data [0m
+[1;36mDo you want to delete the volumes? (y/n):[0m [1;33m Stopping the stack and deleting its volumes [0m
+[1;33m Running docker compose down -v [0m
+ Volume 06_qdrant_data Removing 
+ Volume 06_qdrant_data Removed 
+[1;33m Containers left in project 06: 0 [0m
+[1;33m Volumes left in project 06: none [0m
