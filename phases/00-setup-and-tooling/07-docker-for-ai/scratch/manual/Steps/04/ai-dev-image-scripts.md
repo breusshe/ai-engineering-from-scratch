@@ -279,6 +279,53 @@ on. The second brought the question back, and the third, right after it,
 shut the server down. That is Jupyter's "Control-C twice" rule: the second
 press must come within 5 seconds of the first.
 
+## Where the mounts live on this machine
+
+Both `-v` options in the test scripts are bind mounts: each shows a folder
+that is already on the host to the container. Docker makes no storage of its
+own for them, so the "volumes" are ordinary folders:
+
+| In the container | On the host | After the runs above |
+|---|---|---|
+| `/workspace` | `07-docker-for-ai/scratch/manual/Steps/04`, this folder | Only the step 4 files, all owned by the user |
+| `/models` | `~/models` | Empty, owned by the user |
+
+- **`/workspace`** comes from `-v "$(pwd)":/workspace`. Each test script
+  runs `cd "$(dirname "$0")"` first, so `$(pwd)` is the script's own folder.
+  The container sees this folder's files, and anything it writes to
+  `/workspace` appears here at once. It wrote nothing: I opened no notebook
+  in Jupyter, so no `.ipynb_checkpoints` folder was made, and nothing here
+  belongs to root.
+- **`/models`** comes from `-v "$models":/models`, with
+  `models="$HOME/models"`. `test-pytorch-cuda.sh` made it at 14:26, and no
+  model has been downloaded into it.
+
+A bind mount isn't a copy. The container reads and writes the same files on
+the host's disk, so deleting a file in `/workspace` from inside the
+container deletes it here.
+
+### No Docker-managed volumes
+
+`docker volume ls` lists nothing. Both Dockerfiles declare
+`VOLUME ["/workspace", "/models"]`, and a run without `-v` for those paths
+gets an anonymous volume for each, which Docker stores under
+`/var/lib/docker/volumes`. That happened in the checks I ran by hand without
+mounts, such as `id` and `jupyter notebook --version`, but `--rm` deletes a
+container's anonymous volumes when it exits. The test scripts mount both paths, which
+replaces the anonymous volumes. So the `VOLUME` line keeps nothing on its
+own; only the `-v` options do.
+
+A named volume, written `-v models:/models` without a slash, would be
+different: Docker would keep it under `/var/lib/docker/volumes/models/_data`,
+list it in `docker volume ls`, and keep it after `--rm`.
+
+### Where the image is
+
+The image isn't in either folder. `docker info` reports Docker's storage as
+`/var/lib/docker`, which only root can read. The 3.26 GB `ai-dev` image, with
+its Python, PyTorch and Jupyter layers, is kept there and managed with
+`docker image ls` and `docker image rm`.
+
 ## What I learned
 
 - **A hand-typed Dockerfile needs a diff.** Five missing `\` looked fine by
@@ -294,6 +341,10 @@ press must come within 5 seconds of the first.
 - **A root container makes root files on the host.** Docker creates a
   missing mount folder as root, and the container writes as root, so the
   scripts make `~/models` themselves and give it back if root owns it.
+- **The mounts are my own folders.** A bind mount shows a host folder to the
+  container, so the data stays in `Steps/04` and `~/models` after every
+  container is gone. The `VOLUME` line in the Dockerfile keeps nothing by
+  itself, and the image lives apart from both, in `/var/lib/docker`.
 - **Logs can hold secrets.** Everything printed goes to `output.out`, so the
   Jupyter token is replaced before it gets there and shown on the terminal
   only.
