@@ -1,0 +1,98 @@
+
+===== 2026-12-12 20:24:53  start-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Folder found, owned by this user with everything in it: ~/models [0m
+[1;33m Folder found, owned by this user with everything in it: ~/datasets [0m
+ Network 06_default Creating 
+ Network 06_default Created 
+ Container 06-qdrant-1 Creating 
+ Container 06-ai-dev-1 Creating 
+ Container 06-qdrant-1 Created 
+ Container 06-ai-dev-1 Created 
+ Container 06-qdrant-1 Starting 
+ Container 06-ai-dev-1 Starting 
+ Container 06-qdrant-1 Started 
+ Container 06-ai-dev-1 Started 
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    1 second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    1 second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Waiting up to 60 seconds for Qdrant to answer on port 6333... [0m
+[1;33m Qdrant is ready (after 0 retries). [0m
+[1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
+[1;33m To stop it, run from this folder: docker compose down [0m
+
+===== 2026-12-12 20:46:08  start-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Folder found, owned by this user with everything in it: ~/models [0m
+[1;33m Folder found, owned by this user with everything in it: ~/datasets [0m
+ Network 06_default Creating 
+ Volume 06_qdrant_data Creating 
+ Volume 06_qdrant_data Created 
+ Network 06_default Created 
+ Container 06-qdrant-1 Creating 
+ Container 06-ai-dev-1 Creating 
+ Container 06-qdrant-1 Created 
+ Container 06-ai-dev-1 Created 
+ Container 06-ai-dev-1 Starting 
+ Container 06-qdrant-1 Starting 
+ Container 06-ai-dev-1 Started 
+ Container 06-qdrant-1 Started 
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED                  STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    Less than a second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    Less than a second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Waiting up to 60 seconds for Qdrant to answer on port 6333... [0m
+[1;33m Qdrant is ready (after 0 retries). [0m
+[1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
+[1;33m To stop it, run from this folder: docker compose down [0m
+
+===== 2026-12-12 20:48:36  start-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Folder found, owned by this user with everything in it: ~/models [0m
+[1;33m Folder found, owned by this user with everything in it: ~/datasets [0m
+ Volume 06_qdrant_data Creating 
+ Network 06_default Creating 
+ Volume 06_qdrant_data Created 
+ Network 06_default Created 
+ Container 06-qdrant-1 Creating 
+ Container 06-ai-dev-1 Creating 
+ Container 06-qdrant-1 Created 
+ Container 06-ai-dev-1 Created 
+ Container 06-qdrant-1 Starting 
+ Container 06-ai-dev-1 Starting 
+ Container 06-qdrant-1 Started 
+ Container 06-ai-dev-1 Started 
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    1 second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    1 second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Waiting up to 60 seconds for Qdrant to answer on port 6333... [0m
+[1;33m Qdrant is ready (after 0 retries). [0m
+[1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
+[1;33m To stop it, run from this folder: docker compose down [0m
+
+===== 2026-12-12 20:53:00  start-everything =====
+[1;33m Docker found: Docker version 29.10.2, build 57d3ebd [0m
+[1;33m Compose found: Docker Compose version v5.8.1 [0m
+[1;33m Folder found, owned by this user with everything in it: ~/models [0m
+[1;33m Folder found, owned by this user with everything in it: ~/datasets [0m
+ Network 06_default Creating 
+ Volume 06_qdrant_data Creating 
+ Volume 06_qdrant_data Created 
+ Network 06_default Created 
+ Container 06-qdrant-1 Creating 
+ Container 06-ai-dev-1 Creating 
+ Container 06-ai-dev-1 Created 
+ Container 06-qdrant-1 Created 
+ Container 06-qdrant-1 Starting 
+ Container 06-ai-dev-1 Starting 
+ Container 06-qdrant-1 Started 
+ Container 06-ai-dev-1 Started 
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED                  STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    Less than a second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    Less than a second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+[1;33m Waiting up to 60 seconds for Qdrant to answer on port 6333... [0m
+[1;33m Qdrant is ready (after 0 retries). [0m
+[1;33m The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev [0m
+[1;33m To stop it, run from this folder: docker compose down [0m

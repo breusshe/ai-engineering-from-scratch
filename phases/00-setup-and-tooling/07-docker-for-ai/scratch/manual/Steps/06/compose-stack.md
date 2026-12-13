@@ -1,0 +1,541 @@
+# Running ai-dev and Qdrant together with Docker Compose
+
+Build It step 6 of lesson 00-07 (Docker for AI),
+[`docs/en.md`](../../../../docs/en.md), runs two containers from one file:
+`ai-dev`, the Jupyter image from step 4, and `qdrant`, a vector database. The
+lesson says a real RAG application needs both: retrieval-augmented generation
+looks up relevant text in a vector database and gives it to a language model
+with the question. Step 6 only sets up that infrastructure.
+
+The lesson's compose file didn't work on this machine as written, and the
+lesson's Python test failed in Jupyter. This note records what changed and
+why.
+
+| File | What it does |
+|---|---|
+| [`docker-compose.yml`](docker-compose.yml) | The stack: `ai-dev` built from this folder, and `qdrant` |
+| [`Dockerfile.cpu`](Dockerfile.cpu) | Step 4's CPU-only Dockerfile, plus `qdrant-client` |
+| [`start-everything.sh`](start-everything.sh) | Starts the stack and waits until Qdrant answers |
+| [`qdrant-test.ipynb`](qdrant-test.ipynb) | The Qdrant test with the temporary fix |
+| [`qdrant-test-fixed.ipynb`](qdrant-test-fixed.ipynb) | The same test from the rebuilt image |
+| [`clean-output-file.out`](clean-output-file.out) | A copy of `output.out` with four runs of the start script |
+
+| Commit | Change |
+|---|---|
+| `49e5b4c3` | The lesson's compose file, as typed |
+| `5bd61f39` | The compose file fitted to a host without a GPU |
+| `8dc24be4` | Step 4's test scripts give back root-owned files in `~/models` |
+| `03e1ceb0` | `start-everything.sh` added |
+| `f0489951` | `qdrant-client` 1.12.0 installed in this step's image |
+| `ef57fdb3` | The two Qdrant notebooks added |
+
+Several versions of the compose file and the start script, described below,
+were never committed, so they aren't in the history.
+
+## The compose file
+
+### The lesson's version
+
+I typed the lesson's file into this folder. It is identical to
+[`code/docker-compose.yml`](../../../../code/docker-compose.yml):
+
+```yaml
+services:
+  ai-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ../../../:/workspace
+      - ~/models:/models
+      - ~/datasets:/data
+    ports:
+      - "8888:8888"
+    stdin_open: true
+    tty: true
+    command: jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  qdrant_data:
+```
+
+### Paths follow the file, not the command
+
+Compose resolves every relative path from the folder that holds the compose
+file. The same text means something else in `Steps/06` than in `code/`.
+`docker compose config` prints the resolved paths, so I used it after every
+change instead of counting `../` by hand:
+
+| Setting | From `code/` (lesson) | From `Steps/06` | Effect |
+|---|---|---|---|
+| `build.context: .` with `Dockerfile` | `code/`, which has a `Dockerfile` | `Steps/06`, which had none | The build fails |
+| `../../../:/workspace` | `phases/` | `07-docker-for-ai/scratch/` | A different folder in Jupyter |
+| Project name, from the folder | `code` | `06` | The image becomes `06-ai-dev`, the volume `06_qdrant_data` |
+
+Even in `code/`, `../../../` is `phases/`, not the repository root, so the
+lesson's own file probably doesn't mount what it means to.
+
+On this machine the file had two problems that stopped it:
+
+- **No Dockerfile.** `docker compose build --check` reported
+  `failed to read dockerfile: open Dockerfile: no such file or directory`.
+- **No GPU.** The `deploy` block asks for NVIDIA GPUs. The same request
+  through `docker run --gpus all` fails with
+  `failed to discover GPU vendor from CDI: no known GPU vendor found`. The
+  lesson's "No GPU?" section says to remove the block.
+
+`docker compose --dry-run up -d` printed "Built" and "Started" for
+everything, and missed both problems. It neither reads the Dockerfile nor
+asks for a GPU. Only the checks that touch the real thing found them.
+
+### How it changed
+
+| Part | Lesson | Then | Now |
+|---|---|---|---|
+| `deploy` (GPU) | NVIDIA, all GPUs | removed | removed |
+| `build.context` | `.` | `../04` | `.` |
+| `build.dockerfile` | `Dockerfile` | `Dockerfile.cpu` | `Dockerfile.cpu` |
+| `/workspace` | `../../../` | five tries, below | `./` |
+
+The `/workspace` mount went through five versions while I looked for the
+right scope. Each was resolved with `docker compose config`:
+
+| Path | Resolves to | What Jupyter shows |
+|---|---|---|
+| `../../../` (lesson) | `07-docker-for-ai/scratch/` | only `manual/` |
+| `../../../../../../` | `phases/` | all twenty phases |
+| `../../../../` | `07-docker-for-ai/` | the lesson's files |
+| `../` | `Steps/` | every step folder |
+| `./` | `Steps/06` | this step only |
+
+The narrowing mattered because `ai-dev` runs as root (see
+[Running as root](#running-as-root)). A root container can write, and
+delete, anywhere it is mounted, so `./` keeps any root-owned file inside this
+step's folder. Step 6 needs nothing more: the Qdrant test writes nothing to
+`/workspace`.
+
+`~/models` and `~/datasets` stayed as in the lesson. `~/datasets` didn't
+exist, and Compose would have created it owned by root, so the start script
+makes it first.
+
+## How the Dockerfile is referenced
+
+`build` has two parts. `context` is the folder sent to Docker for the build,
+and `dockerfile` is the file's name inside that folder. Both are resolved
+from the compose file's folder.
+
+1. **The lesson's `context: .` and `Dockerfile`** found nothing in
+   `Steps/06`.
+2. **`context: ../04` and `Dockerfile.cpu`** used step 4's CPU-only file
+   without copying it. `build --check` passed.
+3. **`context: .` and `Dockerfile.cpu`** use a copy in this folder, made when
+   step 6 needed its own package (see
+   [The permanent fix](#the-permanent-fix)).
+
+Some effects of `build` instead of `image: ai-dev`:
+
+- **A second image.** The project name is `06`, so Compose tags its build
+  `06-ai-dev` rather than reusing step 4's `ai-dev`. I accepted that. Docker
+  still held the 3.26 GB build cache from step 4, so the layers that didn't
+  change came from the cache.
+- **`up -d` doesn't rebuild a changed Dockerfile.** Compose builds only an
+  image that doesn't exist. After editing `Dockerfile.cpu`, the rebuild needs
+  `docker compose up -d --build` or `docker compose build`.
+- **`--check` can mislead.** `docker compose build --check` printed
+  `Image 06-ai-dev Built`, but only linted the file; no image appeared.
+
+## The Qdrant errors in Jupyter
+
+The lesson tests the connection from inside the `ai-dev` container:
+
+```python
+from qdrant_client import QdrantClient
+
+client = QdrantClient(host="qdrant", port=6333)
+print(client.get_collections())
+```
+
+### The first error: no module
+
+```text
+ModuleNotFoundError: No module named 'qdrant_client'
+```
+
+None of the Dockerfiles installs the client: not the lesson's
+`code/Dockerfile`, and not step 4's `Dockerfile.cpu` or `Dockerfile.cuda`.
+Both images, `ai-dev` and `06-ai-dev`, gave the same error. The package is
+`qdrant-client` to pip and `qdrant_client` to Python.
+
+The connection itself worked. From the host, `curl localhost:6333/readyz`
+answered `all shards are ready`. From inside `06-ai-dev-1`, the service name
+`qdrant` resolved, and a request with `requests`, already in the image as a
+dependency of `transformers`, returned
+`{'result': {'collections': []}, 'status': 'ok', ...}`. That is the check
+Exercise 2 asks for, made with Python instead of `curl`.
+
+### The second error: versions too far apart
+
+A plain `%pip install qdrant-client` fixed the import, and the call worked,
+but with a warning:
+
+```text
+UserWarning: Qdrant client version 1.20.1 is incompatible with server version 1.12.5. Major versions should match and minor version difference must not exceed 1. Set check_compatibility=False to skip version check.
+```
+
+pip installed the newest client, 1.20.1, while the compose file pins the
+server at `qdrant/qdrant:v1.12.5`. The client allows a minor version
+difference of at most 1, and 20 − 12 is 8. A newer client can send requests
+an older server doesn't understand. I didn't use `check_compatibility=False`,
+because it hides the warning and keeps the mismatch, and I didn't upgrade the
+server, because that changes the lesson's pinned version.
+
+### The immediate fix
+
+In a notebook cell:
+
+```python
+%pip install "qdrant-client~=1.12.0"
+```
+
+`~=1.12.0` takes the newest 1.12 release, 1.12.2 at the time. After it, the
+kernel has to be restarted (Kernel → Restart Kernel). pip replaces the files,
+but a running Python keeps the module it already imported, so without the
+restart the import still uses 1.20.1.
+
+[`qdrant-test.ipynb`](qdrant-test.ipynb) records this fix: the install, then
+the call, which printed `collections=[]`.
+
+This fix lives only in the running container. `docker compose down`, or
+anything else that recreates `ai-dev`, loses it.
+
+### The permanent fix
+
+The image itself has to include the client:
+
+1. **A copy of the Dockerfile for this step.** I copied
+   `../04/Dockerfile.cpu` here, so step 4's file, and the `ai-dev` image its
+   `build.sh` makes, stay as step 4's note describes them.
+2. **The pinned client** goes at the end of the last `pip install`, so a
+   rebuild redoes only that layer, not the 178 MB PyTorch download.
+   `safetensors` needs a `\` now that it isn't the last line:
+
+   ```dockerfile
+       accelerate \
+       safetensors \
+       qdrant-client~=1.12.0
+   ```
+
+3. **The compose file** builds from this folder: `context: .` with
+   `dockerfile: Dockerfile.cpu`.
+4. **A rebuild**, from this folder: `docker compose up -d --build`. Compose
+   replaces the `ai-dev` container and leaves Qdrant and its volume alone.
+   The notebook's kernel has to be restarted afterwards, because it ran in
+   the old container.
+
+Before choosing 1.12.0, I checked that it exists for Python 3.8 and newer,
+and that its requirements fit the image: `numpy>=1.26` (the image has
+2.5.4), `urllib3<3` (2.8.0), `pydantic>=1.10.8` (2.14.4) and `httpx>=0.20`
+(0.29.0).
+
+The first version of the copy, in commit `f0489951`, used `==1.12.0`, which
+freezes the exact version, so every rebuild gets the same client. I then
+changed it to `~=1.12.0`, as in the immediate fix, so a rebuild takes 1.12
+bug-fix releases but never 1.13. Both stay within one minor version of the
+server.
+
+[`qdrant-test-fixed.ipynb`](qdrant-test-fixed.ipynb) shows the result: the
+same call, with no install step, printing `collections=[]`.
+
+The copy's header comment says it is step 6's copy of step 4's file and why
+step 4's file was left alone. A comment above the last `pip install` explains
+the pin and why the package goes last.
+
+## start-everything.sh
+
+### The first version
+
+```bash
+cd phases/00-setup-and-tooling/07-docker-for-ai/code
+docker compose up -d
+```
+
+These are the lesson's two commands, under the usual safety options. They
+had two problems that would stop it here:
+
+- **It used the lesson's compose file.** `docker compose` reads
+  `docker-compose.yml` from the current folder, so the `cd` into `code/`
+  chose the lesson's file, with its CUDA Dockerfile and GPU block, and never
+  read this step's.
+- **The `cd` works from the repository root only.** From `scratch/`, where
+  the other step scripts are run, there is no `phases/...` below, so `cd`
+  fails and `set -e` ends the script.
+
+It also had no logging, no `sg` fallback, no Docker check, and didn't create
+`~/datasets`.
+
+### The script now
+
+1. **Logging and `cd "$(dirname "$0")"`**, as in steps 4 and 5. The `cd` now
+   picks this step's compose file on purpose, which a comment says.
+2. **Checks** for Docker and for the Compose plugin from step 1.
+   `docker compose version` doesn't contact the daemon, so it needs no `sg`.
+3. **The folder guard**, as a function, `ensure_own_folder`, for both
+   `~/models` and `~/datasets`. It logs `~/` names, not the full home path.
+4. **`docker compose up -d`** and **`docker compose ps`**, through
+   `as_docker`.
+5. **A wait for Qdrant**, described next.
+6. **How to get Jupyter's URL and how to stop the stack.** With `-d`,
+   Jupyter's output, with its token, goes to the container's log
+   (`docker compose logs ai-dev`), so the token never reaches `output.out`.
+
+### Waiting for Qdrant
+
+`up -d` returns once the containers have started, before Qdrant answers. My
+first loop waited for the container:
+
+```bash
+while ! as_docker docker compose ps qdrant | grep -q "running"; do
+  info_heading "Waiting for Qdrant to be ready..."
+  sleep 1
+done
+```
+
+It would never have ended. A test project showed that `docker compose ps`
+prints `Up Less than a second` in its `STATUS` column, never "running"; the
+word is only in the `State` field (`--format '{{.State}}'`). And a running
+container still isn't a Qdrant that answers. The loop also had no limit.
+
+The loop now asks Qdrant itself, at its `/readyz` address, which answers only
+once Qdrant is ready:
+
+```bash
+max_tries=60
+until curl -fsS --max-time 2 -o /dev/null http://localhost:6333/readyz 2>/dev/null; do
+  tries=$((tries + 1))
+  if [ "$tries" -ge "$max_tries" ]; then
+    info_heading "Qdrant didn't answer within $max_tries seconds. See: docker compose logs qdrant"
+    exit 1
+  fi
+  sleep 1
+done
+```
+
+- `curl -f` fails until Qdrant answers with success.
+- I first set 30 tries, then raised it to 60. The first edit changed the
+  number in the check but not in the comment or the message, which still
+  said 30, so the limit is now one variable, `max_tries`, used by all three.
+- `--max-time 2` keeps one try that hangs from stretching the wait.
+- There is one log line before the wait and one after, which gives the
+  number of retries, instead of a line every second.
+
+With stand-ins for `curl` and `sleep`, a Qdrant that answered on the first
+try gave "after 0 retries", one on the 45th gave "after 44 retries", and one
+that never answered gave the failure message after 60 tries, with exit 1.
+`/readyz` itself was confirmed against the running stack:
+`all shards are ready`.
+
+### The folder guard and files inside the folder
+
+Step 4's guard only checked the folder's own owner. A container running as
+root leaves root-owned files inside a folder the user still owns, so the
+guard missed them. It now uses `find` to look for anything, the folder
+included, whose owner or group isn't the user's, and then runs
+`sudo chown -R`. I changed it in both step 4 test scripts and in this
+script's function.
+
+A container made real root-owned files to test it, and a stand-in `sudo`
+showed the command it would run:
+
+| Case | Result |
+|---|---|
+| Everything the user's | Found, nothing changed |
+| Folder the user's, one root-owned file inside | `chown -R 1000:1000 ~/models` |
+| A root-owned subfolder the user can't enter | `chown -R 1000:1000 ~/models` |
+| Folder owned by root | `chown -R 1000:1000 ~/models` |
+
+`find` can't look inside the locked subfolder, but it doesn't need to: the
+subfolder itself fails the owner test, and `chown -R`, run as root, fixes
+everything beneath it.
+
+## Running as root
+
+`ai-dev` runs as root because the image sets no user:
+`docker image inspect -f '{{.Config.User}}' ai-dev` is empty. Building an
+image needs root, to install packages, and no `USER` line follows. That's a
+default, not a requirement.
+
+This step shows the cost. Jupyter, running as root, wrote
+`qdrant-test.ipynb`, `qdrant-test-fixed.ipynb` and `.ipynb_checkpoints/` as
+root. When I deleted two `Untitled` notebooks in Jupyter, it moved them to a
+`.Trash-0/` folder (`0` is root's user ID), which git and I couldn't open.
+It held nothing needed, and I removed it.
+
+### Running as the user instead
+
+I tested `ai-dev` with `--user 1000:1000`, the user's IDs:
+
+| Test | Result |
+|---|---|
+| `id` | `uid=1000 gid=1000`, so files written through mounts belong to the user |
+| `$HOME` | `/`, and `touch $HOME/x` fails with "Permission denied" |
+| `import torch` | Works, `2.6.0+cpu`; pip installed it in `/usr/local`, which anyone can read |
+| Jupyter, default `HOME` | `Permission denied: '/.local'` and tracebacks |
+| Jupyter, `HOME=/tmp` | `Jupyter Server 2.21.2 is running at:` |
+
+So two settings on `ai-dev` would do it:
+
+```yaml
+    user: "1000:1000"
+    environment:
+      - HOME=/tmp
+```
+
+`user:` takes a name too, but only a name in the image's own `/etc/passwd`.
+My login name failed with
+`unable to find user <login>: no matching entries in passwd file`. The image
+knows only the Debian system accounts, such as `root:0`, `daemon:1`,
+`www-data:33` and `nobody:65534`. What counts for files is the number: the
+kernel stores files by user and group ID, and the host shows UID 1000 as my
+account whatever the container calls it.
+
+To avoid writing `1000:1000` into the file, Compose can take the IDs from
+variables that the start script exports. I tested this form:
+
+```yaml
+    user: "${HOST_UID:?run start-everything.sh}:${HOST_GID:?run start-everything.sh}"
+```
+
+```bash
+export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
+```
+
+With the variables set, `docker compose config` resolves it to
+`user: 1000:1000`. Without them, Compose stops with
+`required variable HOST_UID is missing a value: run start-everything.sh`
+instead of quietly running as root. `${UID}` alone wouldn't work: bash sets
+`UID` but doesn't export it, and doesn't set `GID` at all.
+
+The other way is to create the user in the Dockerfile, with `useradd` and a
+`USER` line. A name would then work in `user:`, and the image would have a
+real home folder, but the image would be built for one user ID and would
+hold the login name.
+
+I decided not to make either change for this step, and to record the
+reasoning here instead. Two cautions stay true either way. Inside the image,
+`HOME=/tmp` keeps Jupyter's settings only as long as the container. And
+being in the `docker` group is close to being root on the host, so `user:`
+protects files from mistakes, not from someone who sets out to misuse it.
+
+## Volumes
+
+- **`qdrant_data` is a named volume,** the third kind of storage from the
+  step 5 note. Docker keeps it under `/var/lib/docker/volumes`, and it
+  survives `docker compose down`. `docker compose down -v` deletes it, and
+  every vector in it.
+- **`down` keeps anonymous volumes too.** A throwaway project I used for the
+  `docker compose ps` test ran the `ai-dev` image without mounts, so Docker
+  gave its `/workspace` and `/models` anonymous volumes, and `down` left both
+  behind. I removed them by their IDs. This stack's `ai-dev` mounts both
+  paths, so it makes none.
+
+## The runs in clean-output-file.out
+
+`output.out` is ignored by git, so `clean-output-file.out` is a copy. It
+needed no scrubbing: the folder guard logs `~/models` and `~/datasets`, not
+full paths, and `up -d` keeps Jupyter's token out of the script's output. It
+holds four runs of `start-everything.sh` from 2026-12-12:
+
+| Run | Network `06_default` | Volume `06_qdrant_data` | Qdrant ready |
+|---|---|---|---|
+| 20:24:53 | created | already there | after 0 retries |
+| 20:46:08 | created | created | after 0 retries |
+| 20:48:36 | created | created | after 0 retries |
+| 20:53:00 | created | created | after 0 retries |
+
+Each run checked Docker 29.10.2 and Compose v5.8.1, found both folders owned
+by the user with everything in them, started both containers, and listed
+them:
+
+```text
+NAME          IMAGE                   COMMAND                  SERVICE   CREATED        STATUS                  PORTS
+06-ai-dev-1   06-ai-dev               "jupyter notebook --…"   ai-dev    1 second ago   Up Less than a second   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp
+06-qdrant-1   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        qdrant    1 second ago   Up Less than a second   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp
+```
+
+What the runs show:
+
+- **Qdrant answered on the first try every time,** so the 60-second wait
+  never had to retry.
+- **The volume was created again in runs 2 to 4,** so it had been deleted in
+  between, which is what `docker compose down -v` does. It was empty, so
+  nothing was lost; with indexed data, that would have meant embedding
+  everything again.
+- **No run built an image.** The script calls plain `up -d`, so the rebuild
+  with `qdrant-client` happened outside it, between the runs.
+
+## What I learned
+
+- **Compose resolves paths from the file's folder.** Moving the lesson's
+  file changed its build, its mount and its project name without changing a
+  character. `docker compose config` shows the resolved paths.
+- **A dry run can't see what it doesn't touch.** `--dry-run` reported success
+  for a build with no Dockerfile and a GPU this machine lacks.
+- **Mount only what's needed.** With a root container, the mount is the
+  reach of every stray file and every mistake.
+- **A lesson snippet may need a package the image doesn't have.** The
+  lesson's test imports `qdrant_client`, which nothing installs.
+- **Pin both ends of a client and its server.** The compose file pinned
+  Qdrant 1.12.5, and an unpinned client drifted to 1.20.1.
+- **A notebook fix lasts as long as the container.** `%pip install` is fine
+  to try something; the Dockerfile is where a dependency belongs. After
+  either, the kernel needs a restart.
+- **Wait for the service, not the container.** A running container isn't a
+  ready Qdrant, and `/readyz` asks the right question.
+- **Formatted output is a poor thing to match.** `docker compose ps` prints
+  "Up …", not "running", so the first wait loop could never end.
+- **A number typed twice drifts.** The 30 left in the comment and message
+  after the limit became 60 is why the script now has `max_tries`.
+- **Root in a container is close to root on its mounts.** Notebooks,
+  checkpoints and a trash folder all came out root-owned, and the fix,
+  should I want it, is `user:` with a writable `HOME`.
+- **A log shows what happened between runs.** Nothing in the start script
+  deletes volumes, yet the log shows the volume created again three times.
+
+## Running the stack
+
+From `07-docker-for-ai/scratch`:
+
+```bash
+bash manual/Steps/06/start-everything.sh
+docker compose -f manual/Steps/06/docker-compose.yml logs ai-dev
+docker compose -f manual/Steps/06/docker-compose.yml up -d --build
+docker compose -f manual/Steps/06/docker-compose.yml down
+```
+
+| Command | Use |
+|---|---|
+| `start-everything.sh` | Starts the stack and waits for Qdrant |
+| `logs ai-dev` | Shows Jupyter's URL with its token |
+| `up -d --build` | Rebuilds `ai-dev` after a change to `Dockerfile.cpu` |
+| `down` | Stops the stack and keeps `qdrant_data` |
+
+With `-f`, Compose treats the compose file's folder as the project folder,
+so the relative paths and the project name `06` are the same as when the
+commands run from `manual/Steps/06`. Adding `-v` to `down` also deletes
+`qdrant_data`. Port 8888 can't be
+shared, so step 4's `test-jupyter.sh` can't run while the stack is up.
