@@ -53,10 +53,10 @@ else
 fi
 
 # The models folder is mounted into the container. If it doesn't exist,
-# Docker would create it owned by root, so it is made here first. A folder
-# that is there but owned by someone else, such as one Docker created as root
-# on an earlier run, is handed back to the current user. Only the folder
-# itself changes owner, not the files in it.
+# Docker would create it owned by root, so it is made here first. The
+# container runs as root, so files it writes into the folder belong to root.
+# find looks for anything, the folder included, whose owner or group isn't
+# the current user's; if it finds one, sudo chown -R hands all of it back.
 models="$HOME/models"
 if [ -e "$models" ] && [ ! -d "$models" ]; then
   info_heading "~/models exists but isn't a folder; nothing was run."
@@ -64,11 +64,11 @@ if [ -e "$models" ] && [ ! -d "$models" ]; then
 elif [ ! -d "$models" ]; then
   mkdir -p "$models"
   info_heading "Made the models folder: ~/models"
-elif [ -O "$models" ]; then
-  info_heading "Models folder found, owned by this user: ~/models"
+elif [ -z "$(find "$models" \( ! -user "$(id -u)" -o ! -group "$(id -g)" \) -print -quit 2>/dev/null || true)" ]; then
+  info_heading "Models folder found, owned by this user with everything in it: ~/models"
 else
-  info_heading "~/models is owned by $(stat -c %U "$models"), so it is given back to this user"
-  sudo chown "$(id -u):$(id -g)" "$models"
+  info_heading "~/models, or something in it, isn't owned by this user, so all of it is given back"
+  sudo chown -R "$(id -u):$(id -g)" "$models"
 fi
 
 # Jupyter prints its access URL with a token, and anyone with the token can
