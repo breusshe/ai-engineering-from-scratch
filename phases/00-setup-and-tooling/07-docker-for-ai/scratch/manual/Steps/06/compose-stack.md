@@ -19,7 +19,7 @@ why.
 | [`stop-everything.sh`](stop-everything.sh) | Stops the stack, and asks whether to delete its volumes |
 | [`qdrant-test.ipynb`](qdrant-test.ipynb) | The Qdrant test with the temporary fix |
 | [`qdrant-test-fixed.ipynb`](qdrant-test-fixed.ipynb) | The same test from the rebuilt image |
-| [`clean-output-file.out`](clean-output-file.out) | A copy of `output.out` with seven runs of the start script and eight of the stop script |
+| [`clean-output-file.out`](clean-output-file.out) | A copy of `output.out` with 12 runs of the start script and 15 of the stop script |
 
 | Commit | Change |
 |---|---|
@@ -34,6 +34,9 @@ why.
 | `3c37e8ec` | `stop-everything.sh` added |
 | `d7c27d86` | This note and the first copy of the log |
 | `607ff645` | A blank line in `stop-everything.sh` |
+| `43b40516` | The stop script's prompt comment names `question` |
+| `5699b1ea` | The start script points to `stop-everything.sh` |
+| `87bfde82` | The stop script's runs added to this note and the log |
 
 Several versions of the compose file and the start script, described below,
 were never committed, so they aren't in the history.
@@ -382,28 +385,39 @@ everything beneath it.
 
 `docker compose down` removes the containers and the network.
 `docker compose down -v` also deletes the volumes, and with them everything
-Qdrant has stored. The stop script makes that a question instead of a flag
-to remember.
+Qdrant has stored. The stop script asks before deleting them, unless it is
+run with `-v`:
+
+```bash
+bash manual/Steps/06/stop-everything.sh       # asks
+bash manual/Steps/06/stop-everything.sh -v    # deletes the volumes without asking
+```
 
 ### How it is built
 
 It follows `start-everything.sh`: the same safety options, logging,
-`cd "$(dirname "$0")"`, `as_docker`, and checks for Docker and the Compose
-plugin. Then it does three things.
+`cd "$(dirname "$0")"` and `as_docker`. Then it does five things.
 
-1. **Shows what is there.** The project name comes from
+1. **Checks its options,** before Docker is touched (see
+   [The -v option](#the--v-option)).
+2. **Checks for Docker and the Compose plugin.**
+3. **Shows what is there.** The project name comes from
    `docker compose config`, which prints `name: "06"`; `tr -d '"'` removes
    the quotes. `docker compose ps -a` lists the containers, stopped ones
    included. The volumes are found by the label Compose puts on every volume
    it creates, `com.docker.compose.project=06`, so no other project's volume
    is ever counted.
-2. **Asks.** `down_args` starts as an empty array, and only a `y` or `Y`
-   answer sets it to `(-v)`:
+4. **Asks, unless `-v` was given.** `down_args` starts as an empty array,
+   and only a `y` or `Y` answer sets it to `(-v)`:
 
    ```bash
-   read -r -p "$(question "Do you want to delete the volumes? (y/n):") " choice || choice=""
-   if [[ "$choice" =~ ^[Yy]$ ]]; then
-     down_args=(-v)
+   if [ "$ask" = yes ]; then
+     read -r -p "$(question "Do you want to delete the volumes? (y/n):") " choice || choice=""
+     if [[ "$choice" =~ ^[Yy]$ ]]; then
+       down_args=(-v)
+     fi
+   else
+     info_heading "-v given, so the volumes are deleted without asking"
    fi
    ```
 
@@ -414,7 +428,7 @@ plugin. Then it does three things.
      answer, which keeps the volumes.
    - `"${down_args[@]}"` with an empty array adds no argument at all, so one
      `docker compose down "${down_args[@]}"` line serves both answers.
-3. **Confirms the result.** After `down`, it counts the containers left in
+5. **Stops the stack and confirms the result.** After `down`, it counts the containers left in
    the project and lists the volumes left, or `none`.
 
 ### The prompt's colour
@@ -436,8 +450,55 @@ of the single `CYAN`. The step scripts run with `set -u`, so a script that
 still used a removed name would stop with "unbound variable" instead of
 printing without colour. A search of the repository found no other users.
 
+### Answering without a terminal
+
 `read -p` prints its prompt only when its input is a terminal. With the
-answer piped in, the question doesn't appear at all.
+answer piped in, the question doesn't appear at all, but the answer is still
+read. From `07-docker-for-ai/scratch`, either of these deletes the volumes:
+
+```bash
+echo y | bash manual/Steps/06/stop-everything.sh
+bash manual/Steps/06/stop-everything.sh <<< y
+```
+
+A piped `-v` doesn't work: the answer is compared with `^[Yy]$`, so `-v` is
+just a wrong answer, and the volumes are kept. `-v` belongs on the command
+line, described next.
+
+With no input at all, such as `</dev/null`, `read` fails, `|| choice=""`
+makes the answer empty, and the volumes are kept.
+
+### The -v option
+
+An answer and an option reach the script by different routes. An answer
+comes on stdin, where `read` takes it; an option is in `$1` from the start.
+The first version of the script took no options, so `-v` could only be given
+as a piped answer, which kept the volumes. The option was added after that:
+
+```bash
+down_args=()
+ask=yes
+if [ "$#" -eq 1 ] && [ "$1" = "-v" ]; then
+  down_args=(-v)
+  ask=no
+elif [ "$#" -gt 0 ]; then
+  info_heading "Usage: $(basename "$0") [-v]  (-v deletes the volumes without asking). Nothing was stopped."
+  exit 1
+fi
+```
+
+- **`-v` alone** sets `down_args` and skips the question. The log then says
+  `-v given, so the volumes are deleted without asking`, so the choice is
+  recorded even though nothing was typed.
+- **Anything else is refused,** with exit 1, before any `docker` command
+  runs. A typo such as `--volumes` that was quietly ignored would fall back
+  to asking, or to keeping the volumes, while the person who typed it
+  believes they asked for a delete.
+- **`$#` is checked before `$1`.** With no arguments, `$1` isn't set, and
+  `set -u` would stop the script on it. `&&` makes sure `$1` is read only
+  when there is one.
+- **The checks run before the Docker checks,** so a bad option fails the
+  same way whether or not Docker is there.
 
 ### Testing it
 
@@ -451,6 +512,19 @@ stack was never stopped:
 | No input (`</dev/null`) | volumes kept, exit 0 |
 | A second run on a stopped stack | exit 0 |
 | No Compose plugin | exit 1, nothing stopped |
+
+After the option was added, the stand-in also logged every `docker` call:
+
+| Command | Exit | Volume | `docker` calls |
+|---|---|---|---|
+| `-v`, stdin closed | 0 | deleted | 15 |
+| `-v`, stdin `n` | 0 | deleted; nothing is read | 15 |
+| No option, `n` | 0 | kept | 15 |
+| No option, `y` | 0 | deleted | 15 |
+| No option, no input | 0 | kept | 15 |
+| `--volumes` | 1 | kept | 0 |
+| `-v -v` | 1 | kept | 0 |
+| `""` (an empty argument) | 1 | kept | 0 |
 
 Against the real Docker, read-only, `docker compose config` gave
 `name: "06"`, and the label filter found `06_qdrant_data`.
@@ -541,8 +615,8 @@ protects files from mistakes, not from someone who sets out to misuse it.
 `output.out` is ignored by git, so `clean-output-file.out` is a copy. It
 needed no scrubbing: the folder guard logs `~/models` and `~/datasets`, not
 full paths, and `up -d` keeps Jupyter's token out of the script's output. It
-holds fifteen runs from 2026-12-12: seven of `start-everything.sh` and eight
-of `stop-everything.sh`.
+holds 27 runs from 2026-12-12: 12 of `start-everything.sh` and 15 of
+`stop-everything.sh`.
 
 ### The start runs
 
@@ -555,6 +629,11 @@ of `stop-everything.sh`.
 | 21:29:50 | created | already there | after 0 retries |
 | 21:45:26 | created | already there | after 0 retries |
 | 22:14:56 | created | created | after 0 retries |
+| 22:29:43 | created | created | after 0 retries |
+| 22:31:22 | created | already there | after 0 retries |
+| 22:32:14 | created | created | after 0 retries |
+| 22:32:24 | created | created | after 0 retries |
+| 22:32:48 | created | created | after 0 retries |
 
 Each run checked Docker 29.10.2 and Compose v5.8.1, found both folders owned
 by the user with everything in them, started both containers, and listed
@@ -574,10 +653,11 @@ What the start runs show:
   deleted in between, which is what `docker compose down -v` does. It was
   empty, so nothing was lost; with indexed data, that would have meant
   embedding everything again.
-- **The volume was already there at 21:29 and 21:45:26,** so the stops before
-  them used plain `down`.
-- **The volume was created again at 22:14:56,** after the stop at 22:02:06
-  deleted it.
+- **The volume was already there at 21:29, 21:45:26 and 22:31:22,** so the
+  stops before them used plain `down`.
+- **From 22:14:56 on, every created volume follows a delete.** Each start
+  that created it came after a stop that answered "delete", at 22:02:06,
+  22:15:24, 22:31:59, 22:32:19 and 22:32:39.
 - **The last line changed at 22:14:56.** That run is the first after the
   closing message was changed to point to `stop-everything.sh` instead of
   `docker compose down`.
@@ -596,9 +676,18 @@ What the start runs show:
 | 22:02:06 | none | none | 4 | delete | none |
 | 22:15:17 | 2, up 20 seconds | `06_qdrant_data` | 4 | keep | `06_qdrant_data` |
 | 22:15:24 | none | `06_qdrant_data` | 4 | delete | none |
+| 22:28:01 | none | none | not shown | keep | none |
+| 22:29:48 | 2, up 4 seconds | `06_qdrant_data` | not shown | keep | `06_qdrant_data` |
+| 22:31:32 | 2, up 9 seconds | `06_qdrant_data` | not shown | keep | `06_qdrant_data` |
+| 22:31:59 | none | `06_qdrant_data` | not shown | delete | none |
+| 22:32:19 | 2, up 4 seconds | `06_qdrant_data` | not shown | delete | none |
+| 22:32:39 | 2, up 14 seconds | `06_qdrant_data` | not shown | delete | none |
+| 22:32:55 | 2, up 6 seconds | `06_qdrant_data` | 4 | delete | none |
 
 The prompt version is the one from [The prompt's colour](#the-prompts-colour),
-and the log's colour codes tell them apart.
+and the log's colour codes tell them apart. "Not shown" marks a run whose
+input wasn't a terminal (see
+[Answering without a terminal](#answering-without-a-terminal)).
 
 What the stop runs show:
 
@@ -621,12 +710,19 @@ What the stop runs show:
   Do you want to delete the volumes? (y/n):  Stopping the stack and keeping its volumes
   ```
 
-- **The prompt is in the log.** `read -p` writes its prompt to stderr, and
-  `_output.sh` sends stderr through `tee` with stdout.
-- **Stopping a stopped stack is harmless.** The runs from 21:52 to 22:02
-  found no containers and no volumes. `down` and `down -v` printed nothing and the
-  script ended normally. The script still asked the question with nothing to
-  delete.
+- **The prompt is in the log when there is a terminal.** `read -p` writes
+  its prompt to stderr, and `_output.sh` sends stderr through `tee` with
+  stdout.
+- **Stopping a stopped stack is harmless.** The runs from 21:52 to 22:02,
+  and at 22:28:01, found no containers and no volumes. `down` and `down -v`
+  printed nothing and the script ended normally. The script still asked the
+  question with nothing to delete.
+- **Piped answers work, and the log shows only their result.** The six runs
+  from 22:28:01 to 22:32:39 had no question line, so their input wasn't a
+  terminal. Three kept the volume, which is what an empty input, `n`, or
+  `-v` does, and three deleted it, which only `y` or `Y` does. What was
+  piped isn't recorded. The run at 22:32:55 was answered at the terminal
+  again, and the question came back.
 
 ## What I learned
 
@@ -658,6 +754,10 @@ What the stop runs show:
 - **Ask before anything that can't be undone, and default to the safe
   answer.** Only `y` deletes the volumes; anything else, or no answer at all,
   keeps them.
+- **An option isn't an answer.** Options arrive in `$1` when the script
+  starts; answers arrive on stdin when `read` asks. Piping `-v` sent it to
+  the wrong place. An option a script doesn't know should stop it, not be
+  ignored.
 - **A log records output, not input.** The stop runs' answers can only be
   read from what the script printed next.
 - **A shared file reaches every script.** Renaming a colour in `_colors.sh`
@@ -681,6 +781,7 @@ bash manual/Steps/06/stop-everything.sh
 | `logs ai-dev` | Shows Jupyter's URL with its token |
 | `up -d --build` | Rebuilds `ai-dev` after a change to `Dockerfile.cpu` |
 | `stop-everything.sh` | Stops the stack; asks whether to delete `qdrant_data` |
+| `stop-everything.sh -v` | Stops the stack and deletes `qdrant_data` without asking |
 
 With `-f`, Compose treats the compose file's folder as the project folder,
 so the relative paths and the project name `06` are the same as when the
