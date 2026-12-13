@@ -19,7 +19,7 @@ why.
 | [`stop-everything.sh`](stop-everything.sh) | Stops the stack, and asks whether to delete its volumes |
 | [`qdrant-test.ipynb`](qdrant-test.ipynb) | The Qdrant test with the temporary fix |
 | [`qdrant-test-fixed.ipynb`](qdrant-test-fixed.ipynb) | The same test from the rebuilt image |
-| [`clean-output-file.out`](clean-output-file.out) | A copy of `output.out` with 12 runs of the start script and 15 of the stop script |
+| [`clean-output-file.out`](clean-output-file.out) | A copy of `output.out` with 26 runs of the start script and 37 of the stop script |
 
 | Commit | Change |
 |---|---|
@@ -37,6 +37,10 @@ why.
 | `43b40516` | The stop script's prompt comment names `question` |
 | `5699b1ea` | The start script points to `stop-everything.sh` |
 | `87bfde82` | The stop script's runs added to this note and the log |
+| `e5af6bec` | The stop script's `-v` option |
+| `f400182e` | The start script mentions `stop-everything.sh -v` |
+| `967f7183` | The `-v` option and the piped runs described in this note |
+| `befd7d5a` | The log with the first `-v` runs |
 
 Several versions of the compose file and the start script, described below,
 were never committed, so they aren't in the history.
@@ -481,8 +485,10 @@ ask=yes
 if [ "$#" -eq 1 ] && [ "$1" = "-v" ]; then
   down_args=(-v)
   ask=no
+  info_heading "Option passed: $1"
 elif [ "$#" -gt 0 ]; then
   info_heading "Usage: $(basename "$0") [-v]  (-v deletes the volumes without asking). Nothing was stopped."
+  info_heading "Option passed: $(printf '%q ' "$@")"
   exit 1
 fi
 ```
@@ -499,6 +505,24 @@ fi
   when there is one.
 - **The checks run before the Docker checks,** so a bad option fails the
   same way whether or not Docker is there.
+- **What was passed is logged,** with `Option passed:`. The first refused
+  runs logged only the usage line, so the log couldn't say what had been
+  typed. The refused branch took three tries:
+
+  | Version | Line | `-v ""` logs as |
+  |---|---|---|
+  | 1 | `"Option passed: $*"` | `-v` |
+  | 2 | `"Option passed: '%q '"` | `'%q '` |
+  | 3 | `"Option passed: $(printf '%q ' "$@")"` | `-v ''` |
+
+  `$*` joins the arguments with spaces, so it can't show an empty argument
+  or a space inside one: `-v ""` and `"-v "` both print as `-v`. In version
+  2, `%q` sat inside a double-quoted string, where it is just text; only
+  `printf` reads it as a format, so `printf` has to run, inside `$(...)`.
+  `"$@"` hands it each argument separately, and `%q` quotes each one the
+  way it would have to be typed: `-v ''` for an empty argument, `-v\ ` for
+  a trailing space. The `-v` branch keeps `$1`, because it runs only when
+  the one argument is exactly `-v`.
 
 ### Testing it
 
@@ -615,7 +639,7 @@ protects files from mistakes, not from someone who sets out to misuse it.
 `output.out` is ignored by git, so `clean-output-file.out` is a copy. It
 needed no scrubbing: the folder guard logs `~/models` and `~/datasets`, not
 full paths, and `up -d` keeps Jupyter's token out of the script's output. It
-holds 27 runs from 2026-12-12: 12 of `start-everything.sh` and 15 of
+holds 63 runs from 2026-12-12: 26 of `start-everything.sh` and 37 of
 `stop-everything.sh`.
 
 ### The start runs
@@ -634,10 +658,25 @@ holds 27 runs from 2026-12-12: 12 of `start-everything.sh` and 15 of
 | 22:32:14 | created | created | after 0 retries |
 | 22:32:24 | created | created | after 0 retries |
 | 22:32:48 | created | created | after 0 retries |
+| 22:43:17 | created | created | after 0 retries |
+| 22:43:52 | created | created | after 0 retries |
+| 22:45:53 | created | created | after 0 retries |
+| 22:45:57 | already there | already there | after 0 retries |
+| 22:57:53 | created | created | after 0 retries |
+| 22:58:15 | created | created | after 0 retries |
+| 22:58:35 | already there | already there | after 0 retries |
+| 22:59:00 | already there | already there | after 0 retries |
+| 23:00:06 | already there | already there | after 0 retries |
+| 23:01:17 | created | created | after 0 retries |
+| 23:01:35 | created | created | after 0 retries |
+| 23:02:24 | created | created | after 0 retries |
+| 23:07:59 | created | created | after 0 retries |
+| 23:10:16 | already there | already there | after 0 retries |
 
 Each run checked Docker 29.10.2 and Compose v5.8.1, found both folders owned
-by the user with everything in them, started both containers, and listed
-them:
+by the user with everything in them, and listed the containers. Every run
+but the five that found the stack already up (22:45:57, 22:58:35, 22:59:00,
+23:00:06 and 23:10:16) started both containers:
 
 ```text
 NAME          IMAGE                   COMMAND                  SERVICE   CREATED        STATUS                  PORTS
@@ -656,8 +695,18 @@ What the start runs show:
 - **The volume was already there at 21:29, 21:45:26 and 22:31:22,** so the
   stops before them used plain `down`.
 - **From 22:14:56 on, every created volume follows a delete.** Each start
-  that created it came after a stop that answered "delete", at 22:02:06,
-  22:15:24, 22:31:59, 22:32:19 and 22:32:39.
+  that created it came after a stop that deleted it, at 22:02:06, 22:15:24,
+  22:31:59, 22:32:19, 22:32:39, 22:32:55, 22:43:44, 22:44:01, 22:46:56,
+  22:57:59, 23:00:23, 23:01:26, 23:02:15 and 23:02:32.
+- **A second start leaves a running stack alone.** At 22:45:57, four seconds
+  after the run before, the stack was already up. Compose printed only
+  `Container 06-ai-dev-1 Running` and `Container 06-qdrant-1 Running`, and
+  created, recreated and started nothing; the listing shows both containers
+  up 4 seconds, from the earlier run. That checks the script's header claim
+  that running it again is safe. The runs at 22:58:35, 22:59:00 and
+  23:00:06 did the same, after stops that had refused their options; by
+  23:00:06 the containers had been up about a minute. So did 23:10:16,
+  after the refused stop at 23:08:10, with the containers up 2 minutes.
 - **The last line changed at 22:14:56.** That run is the first after the
   closing message was changed to point to `stop-everything.sh` instead of
   `docker compose down`.
@@ -683,11 +732,34 @@ What the start runs show:
 | 22:32:19 | 2, up 4 seconds | `06_qdrant_data` | not shown | delete | none |
 | 22:32:39 | 2, up 14 seconds | `06_qdrant_data` | not shown | delete | none |
 | 22:32:55 | 2, up 6 seconds | `06_qdrant_data` | 4 | delete | none |
+| 22:43:35 | not checked | not checked | refused | n/a | unchanged |
+| 22:43:44 | 2, up 25 seconds | `06_qdrant_data` | skipped, `-v` | delete | none |
+| 22:44:01 | 2, up 8 seconds | `06_qdrant_data` | 4 | delete | none |
+| 22:46:42 | not checked | not checked | refused | n/a | unchanged |
+| 22:46:56 | 2, up about a minute | `06_qdrant_data` | skipped, `-v` | delete | none |
+| 22:57:59 | 2, up 6 seconds | `06_qdrant_data` | skipped, `-v` | delete | none |
+| 22:58:20 | not checked | not checked | refused | n/a | unchanged |
+| 22:58:38 | not checked | not checked | refused: `-b` | n/a | unchanged |
+| 22:59:08 | not checked | not checked | refused: `-v`, as logged | n/a | unchanged |
+| 23:00:10 | not checked | not checked | refused: `-v b` | n/a | unchanged |
+| 23:00:18 | not checked | not checked | refused: `-v -b` | n/a | unchanged |
+| 23:00:23 | 2, up 2 minutes | `06_qdrant_data` | skipped, `-v` | delete | none |
+| 23:01:21 | not checked | not checked | refused: `-v -b` | n/a | unchanged |
+| 23:01:26 | 2, up 9 seconds | `06_qdrant_data` | skipped, `-v` | delete | none |
+| 23:01:41 | 2, up 5 seconds | `06_qdrant_data` | 4 | keep | `06_qdrant_data` |
+| 23:02:06 | not checked | not checked | refused: `-y` | n/a | unchanged |
+| 23:02:15 | none | `06_qdrant_data` | skipped, `-v` | delete | none |
+| 23:02:32 | 2, up 8 seconds | `06_qdrant_data` | 4 | delete | none |
+| 23:08:10 | not checked | not checked | refused: logged as `'%q '` | n/a | unchanged |
+| 23:10:19 | not checked | not checked | refused: `-v -b` | n/a | unchanged |
+| 23:10:28 | 2, up 2 minutes | `06_qdrant_data` | skipped, `-v` | delete | none |
+| 23:10:44 | not checked | not checked | refused: `-v ''` | n/a | unchanged |
 
 The prompt version is the one from [The prompt's colour](#the-prompts-colour),
 and the log's colour codes tell them apart. "Not shown" marks a run whose
 input wasn't a terminal (see
-[Answering without a terminal](#answering-without-a-terminal)).
+[Answering without a terminal](#answering-without-a-terminal)). "Refused"
+and "skipped" are the two outcomes of [The -v option](#the--v-option).
 
 What the stop runs show:
 
@@ -723,6 +795,36 @@ What the stop runs show:
   `-v` does, and three deleted it, which only `y` or `Y` does. What was
   piped isn't recorded. The run at 22:32:55 was answered at the terminal
   again, and the question came back.
+- **A bad option stops the script before anything else.** The runs at
+  22:43:35 and 22:46:42 logged one line each, the usage line, with no
+  Docker check before it:
+
+  ```text
+   Usage: stop-everything.sh [-v]  (-v deletes the volumes without asking). Nothing was stopped.
+  ```
+
+  Those two runs, and the one at 22:58:20, don't say what was typed. From
+  22:58:38 on, an `Option passed:` line follows the usage line: `-b`, `-y`,
+  `-v b` and `-v -b` were all refused, so a second argument after `-v` is
+  refused too.
+- **One `-v` was refused.** At 22:59:08 the log says `Option passed: -v`,
+  yet the run was refused, which `-v` alone never is. Something else came
+  with it that `$*` doesn't show, such as an empty argument (`-v ""`) or a
+  space inside quotes (`"-v "`). Both print as `-v` followed by a space, and
+  `info_heading` adds a space of its own, so the log can't tell them apart.
+- **`printf '%q '` shows what `$*` hid.** At 23:08:10 the line logged the
+  text `'%q '` instead of the options, the second version in
+  [The -v option](#the--v-option). From 23:10:19 the third version is in
+  place, and at 23:10:44 a refused run logged `Option passed: -v ''`: the
+  same `-v` and empty argument that 22:59:08 showed only as `-v`.
+- **`-v` deletes without asking, and says so.** At 22:43:44 and 22:46:56 the
+  log has `-v given, so the volumes are deleted without asking` where the
+  question would be, then `down -v` removed both containers, the network and
+  the volume. Unlike a piped answer, the choice is in the log. The runs at
+  22:57:59, 23:00:23, 23:01:26, 23:02:15 and 23:10:28 did the same. The last
+  three, after `Option passed: -v` was added, log that line first. At 23:02:15 the stack
+  had no containers, only the volume kept at 23:01:41, and `-v` removed it on
+  its own.
 
 ## What I learned
 
@@ -758,6 +860,9 @@ What the stop runs show:
   starts; answers arrive on stdin when `read` asks. Piping `-v` sent it to
   the wrong place. An option a script doesn't know should stop it, not be
   ignored.
+- **Log the exact input when it decides something.** `$*` made a refused
+  `-v` look like an accepted one; `printf '%q '` shows every argument as it
+  arrived.
 - **A log records output, not input.** The stop runs' answers can only be
   read from what the script printed next.
 - **A shared file reaches every script.** Renaming a colour in `_colors.sh`
