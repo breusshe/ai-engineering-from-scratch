@@ -5,6 +5,14 @@ Build It step 5 of lesson 00-07 (Docker for AI),
 and models". When I read it, I wasn't sure what it expected me to do. It
 reads as an explanation, not a task, and this note records why.
 
+| Commit | Change |
+|---|---|
+| `0c6ac14b` | [`check-volume-persistence.sh`](check-volume-persistence.sh) added, with the finished verdict |
+| `2fcef1b8` | This note added |
+
+The script's earlier versions, before and during the verdict, and the first
+`volumes-setup.sh` were never committed, so they aren't in the history.
+
 ## What the lesson shows
 
 The step has two listings and three sentences. The first listing:
