@@ -8,11 +8,15 @@
 # would always turn them off. "less -R output.out" shows them in colour.
 
 YELLOW='\033[1;33m'
-CYAN='\033[1;4;36m'
+CYAN_BOLD_UNDERLINE='\033[1;4;36m' # bold, underlined (used by heading)
+CYAN_BOLD='\033[1;36m'             # bold only (used by question)
 NC='\033[0m' # no color
 
 # A section title in bold, underlined cyan: *** title ***
-heading() { echo -e "${CYAN}*** $1 ***${NC}"; }
+heading() { echo -e "${CYAN_BOLD_UNDERLINE}*** $1 ***${NC}"; }
+
+# A question in bold cyan, such as "Do you want to delete the volumes? (y/n):"
+question() { echo -e "${CYAN_BOLD}$1${NC}"; }
 
 # A status message in bold yellow, such as "already installed".
 info_heading() { echo -e "${YELLOW} $1 ${NC}"; }

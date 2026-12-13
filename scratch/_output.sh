@@ -8,7 +8,8 @@
 # whether the step succeeded or failed, and its output is saved too.
 #
 # It also loads _colors.sh from this folder, so every step can use YELLOW,
-# CYAN, NC, heading and info_heading without defining them.
+# CYAN_BOLD_UNDERLINE, CYAN_BOLD, NC, heading, question and info_heading
+# without defining them.
 
 # BASH_SOURCE[0] is this file, so _colors.sh is found next to it.
 . "$(dirname "${BASH_SOURCE[0]}")/_colors.sh"
