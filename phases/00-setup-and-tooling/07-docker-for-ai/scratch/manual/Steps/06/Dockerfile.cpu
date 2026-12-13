@@ -1,5 +1,12 @@
-# CPU-only variant of the lesson's Dockerfile (step 4), for a host without an
-# NVIDIA GPU. It installs the same Python packages, but leaves out CUDA:
+# Step 6's copy of ../04/Dockerfile.cpu, built by docker-compose.yml in this
+# folder as the ai-dev service. It is step 4's file plus one package,
+# qdrant-client, so the lesson's Qdrant test runs in Jupyter (see the comment
+# on the last pip install). Step 4's file is left as it was, so step 4's
+# build.sh still makes the image its note describes.
+#
+# Like step 4's, it is a CPU-only variant of the lesson's Dockerfile, for a
+# host without an NVIDIA GPU. It installs the same Python packages, but leaves
+# out CUDA:
 #   - The base is python:3.12-slim, the CPU-only image from step 3, instead of
 #     nvidia/cuda:12.4.1-devel-ubuntu22.04. It already has Python 3.12 and pip,
 #     so the deadsnakes PPA, update-alternatives and get-pip.py aren't needed.
@@ -28,6 +35,13 @@ RUN python -m pip install --no-cache-dir \
     torchaudio==2.6.0+cpu \
     --index-url https://download.pytorch.org/whl/cpu
 
+# qdrant-client is the only addition to step 4's list. The lesson imports it,
+# but no Dockerfile installs it. ~=1.12.0 takes the newest 1.12 release
+# (1.12.0 or a later bug fix, never 1.13), to match the qdrant/qdrant:v1.12.5
+# server in docker-compose.yml: the client warns when its minor version is
+# more than 1 away from the server's, and an unpinned install brings the
+# newest client. It is last in the last pip install, so a
+# change to it rebuilds only this layer, not the PyTorch one above.
 RUN python -m pip install --no-cache-dir \
     numpy \
     pandas \
@@ -38,7 +52,7 @@ RUN python -m pip install --no-cache-dir \
     datasets \
     accelerate \
     safetensors \
-    qdrant-client==1.12.0
+    qdrant-client~=1.12.0
 
 WORKDIR /workspace
 
