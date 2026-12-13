@@ -41,6 +41,9 @@ why.
 | `f400182e` | The start script mentions `stop-everything.sh -v` |
 | `967f7183` | The `-v` option and the piped runs described in this note |
 | `befd7d5a` | The log with the first `-v` runs |
+| `22b65be0` | The stop script logs its options, quoted by `printf '%q '` |
+| `f81d642a` | The log with the logged-option runs |
+| `c20fc1d4` | The option logging and the runs since the first `-v` tests described in this note |
 
 Several versions of the compose file and the start script, described below,
 were never committed, so they aren't in the history.
