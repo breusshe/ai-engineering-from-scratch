@@ -30,7 +30,7 @@ pick_container() {
   
   container_id="$(as_docker docker ps -q | shuf -n 1)"
   if [ -z "$container_id" ]; then
-    echo "No running containers found. Start the step 6 stack first." >&2
+    info_heading "No running containers found. Start the step 6 stack first." >&2
     exit 1
   fi
   echo "$container_id"
@@ -64,7 +64,7 @@ read -r -p "Run docker system prune -a? (y/N): " answer || answer=""
 if [[ "$answer" =~ ^[Yy]$ ]]; then
   as_docker docker system prune -a -f
 else
-  echo $(info_heading "Skipped docker system prune -a; nothing was deleted.")
+  info_heading "Skipped docker system prune -a; nothing was deleted."
 fi
 
 # Pick the container here, not at the top. ps, images and prune need no
