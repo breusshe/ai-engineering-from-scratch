@@ -4,7 +4,8 @@
 # docker-compose.yml in this folder. Running it again is safe: Compose leaves
 # containers that are already up to date alone.
 # Stop the stack with stop-everything.sh in this folder, which asks whether to
-# delete Qdrant's volume too.
+# delete Qdrant's volume too, or with stop-everything.sh -v, which deletes it
+# without asking.
 
 # Safety options. Any error message is saved to output.out.
 #   -e          stop at the first command that fails, with its exit code
@@ -98,4 +99,4 @@ info_heading "Qdrant is ready (after $tries retries)."
 # Jupyter's access URL, with its token, is in the ai-dev container's log. It
 # isn't printed here, so the token never reaches output.out.
 info_heading "The stack is running. For Jupyter's URL with its token, run from this folder: docker compose logs ai-dev"
-info_heading "To stop it, run stop-everything.sh in this folder; it asks whether to delete Qdrant's volume"
+info_heading "To stop it, run stop-everything.sh in this folder; it asks whether to delete Qdrant's volume, and -v deletes it without asking"
