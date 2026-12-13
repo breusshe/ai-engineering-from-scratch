@@ -63,6 +63,7 @@ fi
 # too (docker compose down -v). down_args holds the extra options for down;
 # left empty, the volumes are kept.
 down_args=()
+
 # The question is shown with heading from _colors.sh. $(...) drops the newline
 # heading ends with, so the answer is typed on the same line. With no input to
 # read (no terminal, or </dev/null), read fails; "|| choice=" turns that into
