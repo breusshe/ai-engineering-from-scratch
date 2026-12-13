@@ -1,0 +1,49 @@
+# CPU-only variant of the lesson's Dockerfile (step 4), for a host without an
+# NVIDIA GPU. It installs the same Python packages, but leaves out CUDA:
+#   - The base is python:3.12-slim, the CPU-only image from step 3, instead of
+#     nvidia/cuda:12.4.1-devel-ubuntu22.04. It already has Python 3.12 and pip,
+#     so the deadsnakes PPA, update-alternatives and get-pip.py aren't needed.
+#   - PyTorch comes from the cpu index instead of cu124, so no CUDA libraries
+#     are downloaded. The +cpu wheels are published for x86_64 Linux only.
+#   - --platform is dropped: the host is already linux/amd64.
+
+FROM python:3.12-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+# git and curl as in the lesson. build-essential stays so that pip can still
+# compile a package that has no prebuilt wheel.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    curl \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel
+
+RUN python -m pip install --no-cache-dir \
+    torch==2.6.0+cpu \
+    torchvision==0.21.0+cpu \
+    torchaudio==2.6.0+cpu \
+    --index-url https://download.pytorch.org/whl/cpu
+
+RUN python -m pip install --no-cache-dir \
+    numpy \
+    pandas \
+    scikit-learn \
+    matplotlib \
+    jupyter \
+    transformers \
+    datasets \
+    accelerate \
+    safetensors \
+    qdrant-client==1.12.0
+
+WORKDIR /workspace
+
+VOLUME ["/workspace", "/models"]
+
+EXPOSE 8888
+
+CMD ["python"]

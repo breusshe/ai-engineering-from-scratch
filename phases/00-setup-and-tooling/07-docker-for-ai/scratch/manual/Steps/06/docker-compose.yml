@@ -1,7 +1,7 @@
 services:
   ai-dev:
     build:
-      context: ../04
+      context: .
       dockerfile: Dockerfile.cpu
     volumes:
       - ./:/workspace
