@@ -1,0 +1,244 @@
+
+===== 2026-12-13 00:21:22  docker-commands =====
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+06-ai-dev:latest        f4d0d4ca085e       3.31GB          744MB        
+ai-dev:latest           ea03229233c6       3.26GB          732MB        
+qdrant/qdrant:v1.12.5   05fecce7dce4        278MB         77.1MB        
+docker system prune -a deletes, with no way to get them back:
+  - every stopped container, and anything written inside it
+  - every network no container is using
+  - every image no container is using, not only dangling ones;
+    with the stack down, that is ai-dev, 06-ai-dev and qdrant,
+    so each would have to be pulled or rebuilt (PyTorch included)
+  - the whole build cache, so the next build starts from scratch
+Volumes are kept. Even --volumes removes only anonymous ones, so a named
+volume such as Qdrant's 06_qdrant_data survives either way.
+What Docker could reclaim now:
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          3         0         4.893GB   2.939GB (60%)
+Containers      0         0         0B        0B
+Local Volumes   0         0         0B        0B
+Build Cache     21        0         5.97GB    1.355GB
+Run docker system prune -a? (y/N): Skipped docker system prune -a; nothing was deleted.
+No running containers found. Start the step 6 stack first.
+
+===== 2026-12-13 00:22:25  docker-commands =====
+CONTAINER ID   IMAGE                   COMMAND                  CREATED         STATUS         PORTS                                                             NAMES
+9df0e6db4c22   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        8 seconds ago   Up 7 seconds   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp   06-qdrant-1
+8ad381b57c07   06-ai-dev               "jupyter notebook --…"   8 seconds ago   Up 7 seconds   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp                       06-ai-dev-1
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+06-ai-dev:latest        f4d0d4ca085e       3.31GB          744MB   U    
+ai-dev:latest           ea03229233c6       3.26GB          732MB        
+qdrant/qdrant:v1.12.5   05fecce7dce4        278MB         77.1MB   U    
+docker system prune -a deletes, with no way to get them back:
+  - every stopped container, and anything written inside it
+  - every network no container is using
+  - every image no container is using, not only dangling ones;
+    with the stack down, that is ai-dev, 06-ai-dev and qdrant,
+    so each would have to be pulled or rebuilt (PyTorch included)
+  - the whole build cache, so the next build starts from scratch
+Volumes are kept. Even --volumes removes only anonymous ones, so a named
+volume such as Qdrant's 06_qdrant_data survives either way.
+What Docker could reclaim now:
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          3         2         4.893GB   1.307GB (26%)
+Containers      2         2         1.09MB    0B (0%)
+Local Volumes   1         1         357B      0B (0%)
+Build Cache     21        0         5.97GB    1.355GB
+Run docker system prune -a? (y/N): Skipped docker system prune -a; nothing was deleted.
+Picked container: 9df0e6db4c22
+[1;33m nvidia-smi not found in container 9df0e6db4c22, so GPU usage can't be shown (no NVIDIA GPU on the host, or the container wasn't started with one) [0m
+[1;33m Following the logs of container 9df0e6db4c22. Press Ctrl+C to stop; that also ends this script. [0m
+           _                 _    
+  __ _  __| |_ __ __ _ _ __ | |_  
+ / _` |/ _` | '__/ _` | '_ \| __| 
+| (_| | (_| | | | (_| | | | | |_  
+ \__, |\__,_|_|  \__,_|_| |_|\__| 
+    |_|                           
+
+Version: 1.12.5, build: 27260abd
+Access web UI at http://localhost:6333/dashboard
+
+2026-12-13T07:22:18.454554Z  INFO storage::content_manager::consensus::persistent: Initializing new raft state at ./storage/raft_state.json    
+2026-12-13T07:22:18.470215Z  INFO qdrant: Distributed mode disabled    
+2026-12-13T07:22:18.470434Z  INFO qdrant: Telemetry reporting enabled, id: 473dbca1-ca36-4681-ae1a-509377794df7    
+2026-12-13T07:22:18.470513Z  INFO qdrant: Inference service is not configured.    
+2026-12-13T07:22:18.472574Z  INFO qdrant::actix: TLS disabled for REST API    
+2026-12-13T07:22:18.472685Z  INFO qdrant::actix: Qdrant HTTP listening on 6333    
+2026-12-13T07:22:18.472718Z  INFO actix_server::builder: Starting 3 workers
+2026-12-13T07:22:18.472736Z  INFO actix_server::server: Actix runtime found; starting in Actix runtime
+2026-12-13T07:22:18.494263Z  INFO qdrant::tonic: Qdrant gRPC listening on 6334    
+2026-12-13T07:22:18.494363Z  INFO qdrant::tonic: TLS disabled for gRPC API    
+
+===== 2026-12-13 00:26:10  docker-commands =====
+CONTAINER ID   IMAGE                   COMMAND                  CREATED         STATUS         PORTS                                                             NAMES
+9df0e6db4c22   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        3 minutes ago   Up 3 minutes   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp   06-qdrant-1
+8ad381b57c07   06-ai-dev               "jupyter notebook --…"   3 minutes ago   Up 3 minutes   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp                       06-ai-dev-1
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+06-ai-dev:latest        f4d0d4ca085e       3.31GB          744MB   U    
+ai-dev:latest           ea03229233c6       3.26GB          732MB        
+qdrant/qdrant:v1.12.5   05fecce7dce4        278MB         77.1MB   U    
+docker system prune -a deletes, with no way to get them back:
+  - every stopped container, and anything written inside it
+  - every network no container is using
+  - every image no container is using, not only dangling ones;
+    with the stack down, that is ai-dev, 06-ai-dev and qdrant,
+    so each would have to be pulled or rebuilt (PyTorch included)
+  - the whole build cache, so the next build starts from scratch
+Volumes are kept. Even --volumes removes only anonymous ones, so a named
+volume such as Qdrant's 06_qdrant_data survives either way.
+What Docker could reclaim now:
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          3         2         4.893GB   1.307GB (26%)
+Containers      2         2         1.09MB    0B (0%)
+Local Volumes   1         1         357B      0B (0%)
+Build Cache     21        0         5.97GB    1.355GB
+Run docker system prune -a? (y/N): [1;33m Skipped docker system prune -a; nothing was deleted. [0m
+[1;33m Picked container: 9df0e6db4c22 [0m
+[1;33m nvidia-smi not found in container 9df0e6db4c22, so GPU usage can't be shown (no NVIDIA GPU on the host, or the container wasn't started with one) [0m
+[1;33m Following the logs of container 9df0e6db4c22. Press Ctrl+C to stop; that also ends this script. [0m
+           _                 _    
+  __ _  __| |_ __ __ _ _ __ | |_  
+ / _` |/ _` | '__/ _` | '_ \| __| 
+| (_| | (_| | | | (_| | | | | |_  
+ \__, |\__,_|_|  \__,_|_| |_|\__| 
+    |_|                           
+
+Version: 1.12.5, build: 27260abd
+Access web UI at http://localhost:6333/dashboard
+
+2026-12-13T07:22:18.454554Z  INFO storage::content_manager::consensus::persistent: Initializing new raft state at ./storage/raft_state.json    
+2026-12-13T07:22:18.470215Z  INFO qdrant: Distributed mode disabled    
+2026-12-13T07:22:18.470434Z  INFO qdrant: Telemetry reporting enabled, id: 473dbca1-ca36-4681-ae1a-509377794df7    
+2026-12-13T07:22:18.470513Z  INFO qdrant: Inference service is not configured.    
+2026-12-13T07:22:18.472574Z  INFO qdrant::actix: TLS disabled for REST API    
+2026-12-13T07:22:18.472685Z  INFO qdrant::actix: Qdrant HTTP listening on 6333    
+2026-12-13T07:22:18.472718Z  INFO actix_server::builder: Starting 3 workers
+2026-12-13T07:22:18.472736Z  INFO actix_server::server: Actix runtime found; starting in Actix runtime
+2026-12-13T07:22:18.494263Z  INFO qdrant::tonic: Qdrant gRPC listening on 6334    
+2026-12-13T07:22:18.494363Z  INFO qdrant::tonic: TLS disabled for gRPC API    
+
+===== 2026-12-13 00:29:21  docker-commands =====
+[1;4;36m*** List running containers ***[0m
+CONTAINER ID   IMAGE                   COMMAND                  CREATED         STATUS         PORTS                                                             NAMES
+9df0e6db4c22   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        7 minutes ago   Up 7 minutes   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp   06-qdrant-1
+8ad381b57c07   06-ai-dev               "jupyter notebook --…"   7 minutes ago   Up 7 minutes   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp                       06-ai-dev-1
+[1;4;36m*** List all images and their sizes ***[0m
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+06-ai-dev:latest        f4d0d4ca085e       3.31GB          744MB   U    
+ai-dev:latest           ea03229233c6       3.26GB          732MB        
+qdrant/qdrant:v1.12.5   05fecce7dce4        278MB         77.1MB   U    
+[1;4;36m*** Remove unused images (reclaim disk space) ***[0m
+docker system prune -a deletes, with no way to get them back:
+  - every stopped container, and anything written inside it
+  - every network no container is using
+  - every image no container is using, not only dangling ones;
+    with the stack down, that is ai-dev, 06-ai-dev and qdrant,
+    so each would have to be pulled or rebuilt (PyTorch included)
+  - the whole build cache, so the next build starts from scratch
+Volumes are kept. Even --volumes removes only anonymous ones, so a named
+volume such as Qdrant's 06_qdrant_data survives either way.
+What Docker could reclaim now:
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          3         2         4.893GB   1.307GB (26%)
+Containers      2         2         1.09MB    0B (0%)
+Local Volumes   1         1         357B      0B (0%)
+Build Cache     21        0         5.97GB    1.355GB
+Run docker system prune -a? (y/N): [1;33m Skipped docker system prune -a; nothing was deleted. [0m
+[1;33m Picked container: 8ad381b57c07 [0m
+[1;4;36m*** Check GPU usage inside a running container ***[0m
+[1;33m nvidia-smi not found in container 8ad381b57c07, so GPU usage can't be shown (no NVIDIA GPU on the host, or the container wasn't started with one) [0m
+[1;4;36m*** Copy a file from container to host ***[0m
+[1;4;36m*** View container logs ***[0m
+[1;33m Following the logs of container 8ad381b57c07. Press Ctrl+C to stop; that also ends this script. [0m
+[32m[I 2026-12-13 07:22:20.809 ServerApp](B[m jupyter_lsp | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.812 ServerApp](B[m jupyter_server_terminals | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.816 ServerApp](B[m jupyterlab | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.819 ServerApp](B[m notebook | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.820 ServerApp](B[m Writing Jupyter server cookie secret to /root/.local/share/jupyter/runtime/jupyter_cookie_secret
+[32m[I 2026-12-13 07:22:20.854 ServerApp](B[m notebook_shim | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.869 ServerApp](B[m notebook_shim | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.871 ServerApp](B[m jupyter_lsp | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.872 ServerApp](B[m jupyter_server_terminals | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.874 LabApp](B[m JupyterLab extension loaded from /usr/local/lib/python3.12/site-packages/jupyterlab
+[32m[I 2026-12-13 07:22:20.874 LabApp](B[m JupyterLab application directory is /usr/local/share/jupyter/lab
+[32m[I 2026-12-13 07:22:20.875 LabApp](B[m Extension Manager is 'pypi'.
+[32m[I 2026-12-13 07:22:20.922 ServerApp](B[m jupyterlab | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m notebook | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m Serving notebooks from local directory: /workspace
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m Jupyter Server 2.21.2 is running at:
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m http://0.0.0.0:8888/tree?token=<scrubbed>
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m     http://127.0.0.1:8888/tree?token=<scrubbed>
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m Use Control-C to stop this server and shut down all kernels (twice to skip confirmation).
+[35m[C 2026-12-13 07:22:20.928 ServerApp](B[m 
+    
+    To access the server, open this file in a browser:
+        file:///root/.local/share/jupyter/runtime/jpserver-1-open.html
+    Or copy and paste one of these URLs:
+        http://8ad381b57c07:8888/tree?token=<scrubbed>
+        http://127.0.0.1:8888/tree?token=<scrubbed>
+    The server is listening on all interfaces, so any hostname or IP of this machine will work.
+[32m[I 2026-12-13 07:22:20.946 ServerApp](B[m Skipped non-installed server(s): basedpyright, bash-language-server, dockerfile-language-server-nodejs, javascript-typescript-langserver, jedi-language-server, julia-language-server, pyrefly, pyright, python-language-server, python-lsp-server, r-languageserver, sql-language-server, texlab, typescript-language-server, unified-language-server, vscode-css-languageserver-bin, vscode-html-languageserver-bin, vscode-json-languageserver-bin, yaml-language-server
+
+===== 2026-12-13 00:37:45  docker-commands =====
+[1;4;36m*** List running containers ***[0m
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS          PORTS                                                             NAMES
+9df0e6db4c22   qdrant/qdrant:v1.12.5   "./entrypoint.sh"        15 minutes ago   Up 15 minutes   0.0.0.0:6333-6334->6333-6334/tcp, [::]:6333-6334->6333-6334/tcp   06-qdrant-1
+8ad381b57c07   06-ai-dev               "jupyter notebook --…"   15 minutes ago   Up 15 minutes   0.0.0.0:8888->8888/tcp, [::]:8888->8888/tcp                       06-ai-dev-1
+[1;4;36m*** List all images and their sizes ***[0m
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+06-ai-dev:latest        f4d0d4ca085e       3.31GB          744MB   U    
+ai-dev:latest           ea03229233c6       3.26GB          732MB        
+qdrant/qdrant:v1.12.5   05fecce7dce4        278MB         77.1MB   U    
+[1;4;36m*** Remove unused images (reclaim disk space) ***[0m
+docker system prune -a deletes, with no way to get them back:
+  - every stopped container, and anything written inside it
+  - every network no container is using
+  - every image no container is using, not only dangling ones;
+    with the stack down, that is ai-dev, 06-ai-dev and qdrant,
+    so each would have to be pulled or rebuilt (PyTorch included)
+  - the whole build cache, so the next build starts from scratch
+Volumes are kept. Even --volumes removes only anonymous ones, so a named
+volume such as Qdrant's 06_qdrant_data survives either way.
+What Docker could reclaim now:
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          3         2         4.893GB   1.307GB (26%)
+Containers      2         2         1.09MB    0B (0%)
+Local Volumes   1         1         357B      0B (0%)
+Build Cache     21        0         5.97GB    1.355GB
+Run docker system prune -a? (y/N): [1;33m Skipped docker system prune -a; nothing was deleted. [0m
+[1;33m Picked container: 8ad381b57c07 [0m
+[1;4;36m*** Check GPU usage inside a running container ***[0m
+[1;33m nvidia-smi not found in container 8ad381b57c07, so GPU usage can't be shown (no NVIDIA GPU on the host, or the container wasn't started with one) [0m
+[1;4;36m*** Copy a file from container to host ***[0m
+[1;4;36m*** View container logs ***[0m
+[1;33m Following the logs of container 8ad381b57c07. Press Ctrl+C to stop; that also ends this script. [0m
+[32m[I 2026-12-13 07:22:20.809 ServerApp](B[m jupyter_lsp | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.812 ServerApp](B[m jupyter_server_terminals | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.816 ServerApp](B[m jupyterlab | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.819 ServerApp](B[m notebook | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.820 ServerApp](B[m Writing Jupyter server cookie secret to /root/.local/share/jupyter/runtime/jupyter_cookie_secret
+[32m[I 2026-12-13 07:22:20.854 ServerApp](B[m notebook_shim | extension was successfully linked.
+[32m[I 2026-12-13 07:22:20.869 ServerApp](B[m notebook_shim | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.871 ServerApp](B[m jupyter_lsp | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.872 ServerApp](B[m jupyter_server_terminals | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.874 LabApp](B[m JupyterLab extension loaded from /usr/local/lib/python3.12/site-packages/jupyterlab
+[32m[I 2026-12-13 07:22:20.874 LabApp](B[m JupyterLab application directory is /usr/local/share/jupyter/lab
+[32m[I 2026-12-13 07:22:20.875 LabApp](B[m Extension Manager is 'pypi'.
+[32m[I 2026-12-13 07:22:20.922 ServerApp](B[m jupyterlab | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m notebook | extension was successfully loaded.
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m Serving notebooks from local directory: /workspace
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m Jupyter Server 2.21.2 is running at:
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m http://0.0.0.0:8888/tree?token=<scrubbed>
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m     http://127.0.0.1:8888/tree?token=<scrubbed>
+[32m[I 2026-12-13 07:22:20.925 ServerApp](B[m Use Control-C to stop this server and shut down all kernels (twice to skip confirmation).
+[35m[C 2026-12-13 07:22:20.928 ServerApp](B[m 
+    
+    To access the server, open this file in a browser:
+        file:///root/.local/share/jupyter/runtime/jpserver-1-open.html
+    Or copy and paste one of these URLs:
+        http://8ad381b57c07:8888/tree?token=<scrubbed>
+        http://127.0.0.1:8888/tree?token=<scrubbed>
+    The server is listening on all interfaces, so any hostname or IP of this machine will work.
+[32m[I 2026-12-13 07:22:20.946 ServerApp](B[m Skipped non-installed server(s): basedpyright, bash-language-server, dockerfile-language-server-nodejs, javascript-typescript-langserver, jedi-language-server, julia-language-server, pyrefly, pyright, python-language-server, python-lsp-server, r-languageserver, sql-language-server, texlab, typescript-language-server, unified-language-server, vscode-css-languageserver-bin, vscode-html-languageserver-bin, vscode-json-languageserver-bin, yaml-language-server
