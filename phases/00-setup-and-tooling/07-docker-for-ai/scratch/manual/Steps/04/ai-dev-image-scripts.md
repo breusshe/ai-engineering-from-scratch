@@ -23,6 +23,8 @@ a CPU-only one, and wrote scripts that pick what fits the machine.
 | `f87e1244` | `build.sh` added |
 | `7d8e51bc` | `test-pytorch-cuda.sh` and `test-jupyter.sh` added |
 | `ce07a19a` | The run log added |
+| `1a38f6f4` | This note added |
+| `22f69618` | This note updated with where the mounts live |
 
 The first versions of `build.sh` and the two test scripts, shown below, were
 changed before anything was committed, so they aren't in the history.
