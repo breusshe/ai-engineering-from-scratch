@@ -20,6 +20,7 @@ and why.
 | `ec009cf3` | `info_heading` called directly for the picked container |
 | `bcaec6f4` | `info_heading` for the other two status lines |
 | `f85cc8ac` | The scrubbed run log |
+| `ef88a24f` | This note |
 
 Several versions of the script, described below, were never committed, so
 they aren't in the history.
