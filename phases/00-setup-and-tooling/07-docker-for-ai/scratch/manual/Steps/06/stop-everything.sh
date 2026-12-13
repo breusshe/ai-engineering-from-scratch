@@ -5,6 +5,10 @@
 # containers and the network. With -v it also deletes the stack's volumes,
 # which holds everything Qdrant has stored, so that is a choice made here.
 # Running it again is safe: down on a stack that isn't there does nothing.
+#
+# Usage:
+#   stop-everything.sh       asks whether to delete the volumes
+#   stop-everything.sh -v    deletes the volumes without asking
 
 # Safety options. Any error message is saved to output.out.
 #   -e          stop at the first command that fails, with its exit code
@@ -29,6 +33,22 @@ as_docker() {
     sg docker -c "$(printf '%q ' "$@")"
   fi
 }
+
+# Choose between keeping the volumes (docker compose down) and deleting them
+# too (docker compose down -v). down_args holds the extra options for down;
+# left empty, the volumes are kept. -v on the command line sets it now and
+# skips the question. Anything else stops the script before Docker is
+# touched, so a typo such as --volumes can't be taken for either choice.
+# $# is checked first, so $1 is only read when it exists (set -u).
+down_args=()
+ask=yes
+if [ "$#" -eq 1 ] && [ "$1" = "-v" ]; then
+  down_args=(-v)
+  ask=no
+elif [ "$#" -gt 0 ]; then
+  info_heading "Usage: $(basename "$0") [-v]  (-v deletes the volumes without asking). Nothing was stopped."
+  exit 1
+fi
 
 # Docker and its Compose plugin come from Build It step 1. Both are checked
 # before anything runs.
@@ -59,19 +79,18 @@ else
   info_heading "Project $project has no volumes"
 fi
 
-# Choose between keeping the volumes (docker compose down) and deleting them
-# too (docker compose down -v). down_args holds the extra options for down;
-# left empty, the volumes are kept.
-down_args=()
-
-# The question is shown with question from _colors.sh, in bold cyan. $(...)
-# drops the newline question ends with, so the answer is typed on the same
-# line. With no input to read (no terminal, or </dev/null), read fails;
-# "|| choice=" turns that into an empty answer, which keeps the volumes,
-# instead of set -e stopping here.
-read -r -p "$(question "Do you want to delete the volumes? (y/n):") " choice || choice=""
-if [[ "$choice" =~ ^[Yy]$ ]]; then
-  down_args=(-v)
+# Without -v, ask. The question is shown with question from _colors.sh, in
+# bold cyan. $(...) drops the newline question ends with, so the answer is
+# typed on the same line. With no input to read (no terminal, or </dev/null),
+# read fails; "|| choice=" turns that into an empty answer, which keeps the
+# volumes, instead of set -e stopping here.
+if [ "$ask" = yes ]; then
+  read -r -p "$(question "Do you want to delete the volumes? (y/n):") " choice || choice=""
+  if [[ "$choice" =~ ^[Yy]$ ]]; then
+    down_args=(-v)
+  fi
+else
+  info_heading "-v given, so the volumes are deleted without asking"
 fi
 
 if [ "${#down_args[@]}" -gt 0 ]; then
