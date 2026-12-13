@@ -34,7 +34,7 @@ pick_container() {
     exit 1
   fi
   echo "$container_id"
-  echo $(info_heading "Picked container: $container_id") >&2
+  info_heading "Picked container: $container_id" >&2
 }
 
 heading "List running containers"
