@@ -45,8 +45,10 @@ ask=yes
 if [ "$#" -eq 1 ] && [ "$1" = "-v" ]; then
   down_args=(-v)
   ask=no
+  info_heading "Option passed: $1"
 elif [ "$#" -gt 0 ]; then
   info_heading "Usage: $(basename "$0") [-v]  (-v deletes the volumes without asking). Nothing was stopped."
+  info_heading "Option passed: $(printf '%q ' "$@")"
   exit 1
 fi
 
